@@ -179,17 +179,20 @@ Update pg_num :
 ## Monitor status and add monitors
 
 * Check monitor status
+
 `ceph@cephadm:~/ceph-cluster$ ceph mon stat`
 
      e1: 1 mons at {cephosd1=192.168.122.20:6789/0}, election epoch 2, quorum 0 cephosd1
 
 
 Add a 2nd monitor :
+
 `ceph-deploy mon add cephosd2`    (this can take quite long).
 
 Add a 3rd monitor on cephosd3.
 
 * Check monitor status.
+
 `ceph@cephadm:~/ceph-cluster$ ceph mon stat`
 
       e3: 3 mons at {cephosd1=192.168.122.20:6789/0,cephosd2=192.168.122.21:6789/0,cephosd3=192.168.122.22:6789/0}, election epoch 8, quorum 0,1,2 cephosd1,cephosd2,cephosd3
