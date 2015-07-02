@@ -59,7 +59,7 @@ You should have the somthing like the following screenshot :
 [[ /images/cephlab.png ]]
 
 ### Show the cluster status
-* Connect on cephadm system and enter :
+* Connect on cephadm system.
 * Change directory into ~/ceph-cluster and enter :
 
 `ceph@cephadm:~/ceph-cluster$ ceph -s`
@@ -105,10 +105,10 @@ Connect to cephosd3 and enter :
      none                            508808       8    508800   1% /run/shm
      none                            102400       0    102400   0% /run/user
      /dev/vda1                       240972   38062    190469  17% /boot
-     /dev/vdb                      10190136   23028   9626436   1% /osd/osd1
-     /dev/vdc                      10190136   23028   9626436   1% /osd/osd2
+     **/dev/vdb                      10190136   23028   9626436   1% /osd/osd1**
+     **/dev/vdc                      10190136   23028   9626436   1% /osd/osd2**
 
-2 fses /osd/osd1 and /osd/osd2 have been created on top of disk /dev/vdb and /dev/vdc
+2 x fses /osd/osd1 and /osd/osd2 have been created on top of disk /dev/vdb and /dev/vdc
 
 We will add the osds to the cluster.
 
@@ -131,41 +131,48 @@ Check cluster status :
             clock skew detected on mon.cephosd3
      monmap e3: 3 mons at {cephosd1=192.168.122.20:6789/0,cephosd2=192.168.122.21:6789/0,cephosd3=192.168.122.22:6789/0}
             election epoch 8, quorum 0,1,2 cephosd1,cephosd2,cephosd3
-     osdmap e44: 6 osds: 6 up, 6 in
+     osdmap e44: **6 osds**: 6 up, 6 in
       pgmap v832: 136 pgs, 10 pools, 1789 bytes data, 52 objects
-            30873 MB used, 25666 MB / 59707 MB avail
+            **30873 MB used**, 25666 MB / **59707 MB** avail
                  136 active+clean
 
 We have 6 osds now. You can notice that the available space is now 60GB.
 
 ### Update placement group numbers.
 
-Placement group number is set to 8 by default.
-link : http://ceph.com/docs/master/rados/operations/placement-groups
+Placement group number is set to 8 by default. http://ceph.com/docs/master/rados/operations/placement-groups
 
-Update pg_num and pgp_num (increase placement groups) To elaborate.....
-for i in $(ceph osd lspools | sed 's/,/ /g' | sed 's/[0-9]//g'); do echo $i; ceph osd pool set $i pgp_num 128; ceph osd pool set $i pg_num 128; done
+We need to increase pgp_num parameters and pg_num parameters to 100 (in our case) on each pool. This is required otherwise Ceph will complain on not enough placement groups.
+
+Update pgp_num :
+
+`for i in $(ceph osd lspools | sed 's/,/ /g' | sed 's/[0-9]//g'); do echo $i; ceph osd pool set $i pgp_num 100; done`
+
+Update pg_num :
+`for i in $(ceph osd lspools | sed 's/,/ /g' | sed 's/[0-9]//g'); do echo $i; ceph osd pool set $i pg_num 100; done`
 
 
-    Monitor status and add monitors
+## Monitor status and add monitors
 
+* Check monitor status
+`ceph@cephadm:~/ceph-cluster$ ceph mon stat`
 
-
-ceph@cephadm:~/ceph-cluster$ ceph mon stat
-e1: 1 mons at {cephosd1=192.168.122.20:6789/0}, election epoch 2, quorum 0 cephosd1
+     e1: 1 mons at {cephosd1=192.168.122.20:6789/0}, election epoch 2, quorum 0 cephosd1
 
 
 Add a 2nd monitor :
-ceph-deploy mon add cephosd2    (sometimes this can take quite long).
+`ceph-deploy mon add cephosd2`    (this can take quite long).
 
-Add a 3rd monitor 
+Add a 3rd monitor on cephosd3.
 
-ceph@cephadm:~/ceph-cluster$ ceph mon stat
-e3: 3 mons at {cephosd1=192.168.122.20:6789/0,cephosd2=192.168.122.21:6789/0,cephosd3=192.168.122.22:6789/0}, election epoch 8, quorum 0,1,2 cephosd1,cephosd2,cephosd3
+* Check monitor status.
+`ceph@cephadm:~/ceph-cluster$ ceph mon stat`
 
-We have now a odd number of monitors so monitors are now fully redundant.
+     e3: 3 mons at {cephosd1=192.168.122.20:6789/0,cephosd2=192.168.122.21:6789/0,cephosd3=192.168.122.22:6789/0}, election epoch 8, quorum 0,1,2 cephosd1,cephosd2,cephosd3
 
-Note : Here we are using ceph-deploy to add monitors. Ceph-deploy is a script that wrap ceph  "low level" commands. So this is possible to add a monitor manually and to have more control.
+We have now a odd number of monitors so our cluster is now now fully redundant.
+
+Note : Here we are using ceph-deploy to add monitors. Ceph-deploy is a script that wrap ceph  "low level" commands. So this is possible to add a monitor manually and to have more control on the process by using the manual method.
 
 
 
