@@ -109,8 +109,7 @@ However replication is set to 2. that's the reason why 20GB are already in use.
      osd.1 up   in  weight 1 up_from 8 up_thru 112 down_at 0 last_clean_interval [0,0) 192.168.122.20:6804/10834 192.168.122.20:6805/10834 192.168.122.20:6806/10834 192.168.122.20:6807/10834 exists,up 1d5a4e24-20ad-423b-8b75-06c0c8ef3d09
      osd.2 up   in  weight 1 up_from 111 up_thru 111 down_at 109 last_clean_interval [13,108) 192.168.122.21:6800/11626 192.168.122.21:6801/11626 192.168.122.21:6804/11626 192.168.122.21:6805/11626 exists,up 1639a5d5-68be-4ae2-a91e-f1b0f414a6a3
      osd.3 up   in  weight 1 up_from 112 up_thru 112 down_at 109 last_clean_interval [18,108) 192.168.122.21:6808/11708 192.168.122.21:6809/11708 192.168.122.21:6810/11708 192.168.122.21:6811/11708 exists,up 769eb2cf-9c7a-4c22-bbd8-229f8484eac2
-     osd.4 up   in  weight 1 up_from 65 up_thru 98 down_at 0 last_clean_interval [0,0) 192.168.122.22:6800/9474 192.168.122.22:6801/9474 192.168.122.22:6802/9474 192.168.122.22:6803/9474 exists,up 95ec10b9-4983-4634-81e0-b9d29fe959df
-     osd.5 up   in  weight 1 up_from 69 up_thru 98 down_at 0 last_clean_interval [0,0) 192.168.122.22:6804/10120 192.168.122.22:6805/10120 192.168.122.22:6806/10120 192.168.122.22:6807/10120 exists,up 50d9bcf3-9b11-4094-87fd-d017cfb049fd
+
 
 
 2 x osd from node cephosd3 have not been installed.
@@ -130,10 +129,10 @@ Connect to cephosd3 and enter :
      none                            508808       8    508800   1% /run/shm
      none                            102400       0    102400   0% /run/user
      /dev/vda1                       240972   38062    190469  17% /boot
-     **/dev/vdb                      10190136   23028   9626436   1% /osd/osd1**
-     **/dev/vdc                      10190136   23028   9626436   1% /osd/osd2**
+     /dev/vdb                      10190136   23028   9626436   1% /osd/osd1
+     /dev/vdc                      10190136   23028   9626436   1% /osd/osd2
 
-2 x fses /osd/osd1 and /osd/osd2 have been created on top of disk /dev/vdb and /dev/vdc
+2 x fses **/osd/osd1** and **/osd/osd2** have been created on top of disk **/dev/vdb** and **/dev/vdc**.
 
 We will add the osds to the cluster.
 
@@ -199,49 +198,49 @@ We have now a odd number of monitors so our cluster is now now fully redundant.
 
 Note : Here we are using ceph-deploy to add monitors. Ceph-deploy is a script that wrap ceph  "low level" commands. So this is possible to add a monitor manually and to have more control on the process by using the manual method.
 
+### Modifying the CRUSH map
 
+* Dump the crush map.
 
-    CRUSH map
-
-
-Dump the crush map.
-ceph osd getcrushmap -o crusmap.nene
+`ceph osd getcrushmap -o crusmap.nene`
 
 The crush map is a binary file, it needs to be decompiled.
-crushtool -d crusmap.nene -o crusmap.nene.decomp
 
-ceph@cephadm:~/ceph-cluster$ cat crusmap.nene.decomp
-# begin crush map
-tunable choose_local_tries 0
-tunable choose_local_fallback_tries 0
-tunable choose_total_tries 50
-tunable chooseleaf_descend_once 1
-tunable straw_calc_version 1
+`crushtool -d crusmap.nene -o crusmap.nene.decomp`
 
-# devices
-device 0 osd.0
-device 1 osd.1
-device 2 osd.2
-device 3 osd.3
-device 4 osd.4
-device 5 osd.5
+`ceph@cephadm:~/ceph-cluster$ cat crusmap.nene.decomp`
 
-# types
-type 0 osd
-type 1 host
-type 2 chassis
-type 3 rack
-type 4 row
-type 5 pdu
-type 6 pod
-type 7 room
-type 8 datacenter
-type 9 region
-type 10 root
-
-# buckets
-host cephosd1 {
-        id -2           # do not change unnecessarily
+     # begin crush map
+     tunable choose_local_tries 0
+     tunable choose_local_fallback_tries 0
+     tunable choose_total_tries 50
+     tunable chooseleaf_descend_once 1
+     tunable straw_calc_version 1
+     
+     # devices
+     device 0 osd.0
+     device 1 osd.1
+     device 2 osd.2
+     device 3 osd.3
+     device 4 osd.4
+     device 5 osd.5
+     
+     # types
+     type 0 osd
+     type 1 host
+     type 2 chassis
+     type 3 rack
+     type 4 row
+     type 5 pdu
+     type 6 pod
+     type 7 room
+     type 8 datacenter
+     type 9 region
+     type 10 root
+     
+     # buckets
+     host cephosd1 {
+             id -2           # do not change unnecessarily
         # weight 0.020
         alg straw
         hash 0  # rjenkins1
