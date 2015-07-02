@@ -466,12 +466,13 @@ The crush map is a binary file, it needs to be decompiled.
          data             6      6196k      0.01         8526M           1
 
     
-* Change the failure domain
+* Change the failure domain :
+
 We need to change the failure domain to create a 3+2 erasure coded pool.
 
-Currently our failure domain is set to host, it means we have 3 failure domain because we have 3 hosts.
+Currently our failure domain is set to host, it means we have 3 failure domains because we have 3 hosts.
 
-We will set it to osd in order to have 6>5 failure domains.
+We will set it to osd in order to have 6>5 failure domains which is required to create a 3+2 erasure coded pool.
 
 * Change your crush map and change the following lines :
 
@@ -493,7 +494,6 @@ Ceph has a rados cli that will use radoslib to manipulate objects or perform mai
 Here we will use the rados cli to push an object to our pool data.
 
 * Push a file to a pool and list the pool objects
-`rados put nene /boot/vmlinuz-3.16.0-30-generic --pool=data`
 
 `sudo rados put nene /boot/vmlinuz-3.16.0-30-generic --pool=data`
 
@@ -509,6 +509,208 @@ Here we will use the rados cli to push an object to our pool data.
 
 * You can now play with rados commands and try to do the same on the erasure coded pool.
 
+## Using RDB
+[‎03/‎07/‎2015 00:59] Milesi, Cedric: 
+ceph-deploy --overwrite-conf install cephclient
+ceph-deploy --overwrite-conf admin cephclient
+depuis cephadm bien sur!
+ssh cephclient
+sudo -s
+cd /etc/ceph
+[‎03/‎07/‎2015 01:00] Milesi, Cedric: 
+ scp ceph@cephadm:/etc/ceph/ceph.client.admin.keyring .
+ ceph osd lspools
+rbd create 
+oublie ca
+la vraie commande
+rbd create myimage --size 1000
+[‎03/‎07/‎2015 01:02] Milesi, Cedric: 
+je reprends depuis osd lspools avec les outputs
+root@cephclient:/etc/ceph# ceph osd lspools
+0 rbd,1 .rgw.root,2 .rgw.control,3 .rgw,4 .rgw.gc,5 .users.uid,10 data,
+root@cephclient:/etc/ceph# rbd create myimage --size 1000
+root@cephclient:/etc/ceph# rbd ls
+note that the user can create as many image as he wants
+[‎03/‎07/‎2015 01:03] Milesi, Cedric: 
+rbd map myimage
+root@cephclient:/etc/ceph# fdisk /dev/rbd0 
+Device contains neither a valid DOS partition table, nor Sun, SGI or OSF disklabel
+Building a new DOS disklabel with disk identifier 0x3fc85fdf.
+Changes will remain in memory only, until you decide to write them.
+After that, of course, the previous content won't be recoverable.
+
+Warning: invalid flag 0x0000 of partition table 4 will be corrected by w(rite)
+
+Command (m for help): q
+root@cephclient:/etc/ceph# mkfs.ext4 /dev/rbd0 
+mke2fs 1.42.9 (4-Feb-2014)
+Filesystem label=
+OS type: Linux
+Block size=4096 (log=2)
+Fragment size=4096 (log=2)
+Stride=1024 blocks, Stripe width=1024 blocks
+64000 inodes, 256000 blocks
+12800 blocks (5.00%) reserved for the super user
+First data block=0
+Maximum filesystem blocks=264241152
+8 block groups
+32768 blocks per group, 32768 fragments per group
+8000 inodes per group
+Superblock backups stored on blocks: 
+	32768, 98304, 163840, 229376
+
+Allocating group tables: done                            
+Writing inode tables: done                            
+Creating journal (4096 blocks): done
+Writing superblocks and filesystem accounting information: done
+
+[‎03/‎07/‎2015 01:04] Milesi, Cedric: 
+root@cephclient:/etc/ceph# mkdir /mydata
+root@cephclient:/etc/ceph# mount /dev/rbd0 /mydata/
+[‎03/‎07/‎2015 01:04] Ribaud, Rene: 
+youpi
+[‎03/‎07/‎2015 01:04] Milesi, Cedric: 
+root@cephclient:/etc/ceph# df -h
+Filesystem                    Size  Used Avail Use% Mounted on
+/dev/mapper/cephadm--vg-root  8.5G  1.4G  6.8G  17% /
+none                          4.0K     0  4.0K   0% /sys/fs/cgroup
+udev                          486M  4.0K  486M   1% /dev
+tmpfs                         100M  404K   99M   1% /run
+none                          5.0M     0  5.0M   0% /run/lock
+none                          497M   12K  497M   1% /run/shm
+none                          100M     0  100M   0% /run/user
+/dev/vda1                     236M   38M  186M  17% /boot
+/dev/rbd0                     969M  1.3M  902M   1% /mydata
+root@cephclient:/etc/ceph# ceph df
+GLOBAL:
+    SIZE       AVAIL      RAW USED     %RAW USED 
+    59707M     25608M       30931M         51.80 
+POOLS:
+    NAME             ID     USED       %USED     MAX AVAIL     OBJECTS 
+    rbd              0      36900k      0.06        12793M          16 
+    .rgw.root        1         848         0        12793M           3 
+    .rgw.control     2           0         0        12793M           8 
+    .rgw             3           0         0        12793M           0 
+    .rgw.gc          4           0         0        12793M          32 
+    .users.uid       5           0         0        12793M           0 
+    data             10          0         0        12793M           0 
+[‎03/‎07/‎2015 01:05] Ribaud, Rene: 
+super.
+[‎03/‎07/‎2015 01:05] Milesi, Cedric: 
+root@cephclient:/etc/ceph# cp /boot/initrd.img-3.16.0-30-generic /mydata/
+root@cephclient:/etc/ceph# ceph df
+GLOBAL:
+    SIZE       AVAIL      RAW USED     %RAW USED 
+    59707M     25542M       30996M         51.91 
+POOLS:
+    NAME             ID     USED       %USED     MAX AVAIL     OBJECTS 
+    rbd              0      63548k      0.10        12750M          22 
+    .rgw.root        1         848         0        12750M           3 
+    .rgw.control     2           0         0        12750M           8 
+    .rgw             3           0         0        12750M           0 
+    .rgw.gc          4           0         0        12750M          32 
+    .users.uid       5           0         0        12750M           0 
+    data             10          0         0        12750M           0 
+en fait pour les 2 dernieres commandes je montre que l'on fait du thinprovisionning 
+
+## Using Rados gateway with python
+
+radosgw-admin user create --uid=johndoe --display-name="John Doe" --email=john@example.com
+radosgw-admin subuser create --uid=johndoe --subuser=johndoe:swift --access=full
+
+
+radosgw-admin key create --uid=johndoe --subuser=johndoe:swift --key-type=swift --gen-secret
+Create a Connection
+
+This creates a connection so that you can interact with the server:
+
+import swiftclient
+user = 'account_name:username'
+key = 'your_api_key'
+
+conn = swiftclient.Connection(
+        user=user,
+        key=key,
+        authurl='https://objects.dreamhost.com/auth',
+)
+
+Create a Container
+
+This creates a new container called my-new-container:
+
+container_name = 'my-new-container'
+conn.put_container(container_name)
+
+Create an Object
+
+This creates a file hello.txt from the file named my_hello.txt:
+
+with open('hello.txt', 'r') as hello_file:
+        conn.put_object(container_name, 'hello.txt',
+                                        contents= hello_file.read(),
+                                        content_type='text/plain')
+
+List Owned Containers
+
+This gets a list of containers that you own, and prints out the container name:
+
+for container in conn.get_account()[1]:
+        print container['name']
+
+The output will look something like this:
+
+mahbuckat1
+mahbuckat2
+mahbuckat3
+
+List a Container’s Content
+
+This gets a list of objects in the container, and prints out each object’s name, the file size, and last modified date:
+
+for data in conn.get_container(container_name)[1]:
+        print '{0}\t{1}\t{2}'.format(data['name'], data['bytes'], data['last_modified'])
+
+The output will look something like this:
+
+myphoto1.jpg 251262  2011-08-08T21:35:48.000Z
+myphoto2.jpg 262518  2011-08-08T21:38:01.000Z
+
+Retrieve an Object
+
+This downloads the object hello.txt and saves it in ./my_hello.txt:
+
+obj_tuple = conn.get_object(container_name, 'hello.txt')
+with open('my_hello.txt', 'w') as my_hello:
+        my_hello.write(obj_tuple[1])
+
+Delete an Object
+
+This deletes the object goodbye.txt:
+
+conn.delete_object(container_name, 'hello.txt')
+
+Delete a Container
+
+Note
+
+The container must be empty! Otherwise the request won’t work!
+
+conn.delete_container(container_name)
+
+
+## Remove an osd
+ceph osd out 2
+ssh cephosd3 "sudo /etc/init.d/ceph stop osd.2"
+
+ceph osd crush remove osd.2
+ceph auth del osd.2
+ceph osd rm 2
+
+
+## Crash an osd
+
+Do you really want a training to break a server ?
+Just make sure ceph survive the osd failure.
 
 ceph@cephclient:~$ cat swift.py
 import swiftclient
@@ -524,11 +726,7 @@ conn = swiftclient.Connection(
 
 
 
-radosgw-admin user create --uid=johndoe --display-name="John Doe" --email=john@example.com
-radosgw-admin subuser create --uid=johndoe --subuser=johndoe:swift --access=full
 
-
-radosgw-admin key create --uid=johndoe --subuser=johndoe:swift --key-type=swift --gen-secret
 
 
  152  history
