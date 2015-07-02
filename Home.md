@@ -57,7 +57,7 @@ You should have the somthing like the following screenshot :
 ## Lab Ceph
 
 ### Infrastucture
-[[ /images/cephlab.svg ]]
+[[ /images/cephlab.png ]]
 
 ### Show the cluster status
 * Connect on cephadm system and enter :
