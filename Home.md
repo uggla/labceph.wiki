@@ -48,8 +48,7 @@ Start firefox (need a local X server) and connect to the gateway :
 http://cephgw:7080
 You should have the somthing like the following screenshot :
 
-
-<<Put in place infra schema>>
+[[ /images/cephgw.png ]]
 
 
 ***
