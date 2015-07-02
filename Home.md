@@ -451,19 +451,42 @@ The crush map is a binary file, it needs to be decompiled.
 * Show pool usage :
 
 `ceph@cephadm:~$ ceph df`
+     
+     GLOBAL:
+         SIZE       AVAIL      RAW USED     %RAW USED 
+         39805M     17114M       20578M         51.70 
+     POOLS:
+         NAME             ID     USED     %USED     MAX AVAIL     OBJECTS 
+         rbd              0         0         0         8556M           0 
+         .rgw.root        1       848         0         8556M           3 
+         .rgw.control     2         0         0         8556M           8 
+         .rgw             3         0         0         8556M           0 
+         .rgw.gc          4         0         0         8556M          32 
+         .users.uid       5         0         0         8556M           0 
+    
+* Change the failure domain
+We need to change the failure domain to create a 3+2 erasure coded pool.
 
-GLOBAL:
-    SIZE       AVAIL      RAW USED     %RAW USED 
-    39805M     17114M       20578M         51.70 
-POOLS:
-    NAME             ID     USED     %USED     MAX AVAIL     OBJECTS 
-    rbd              0         0         0         8556M           0 
-    .rgw.root        1       848         0         8556M           3 
-    .rgw.control     2         0         0         8556M           8 
-    .rgw             3         0         0         8556M           0 
-    .rgw.gc          4         0         0         8556M          32 
-    .users.uid       5         0         0         8556M           0 
-    test-erasure     6         0         0        11408M           0 
+Currently our failure domain is set to host, it means we have 3 failure domain because we have 3 hosts.
+
+We will set it to osd in order to have 6>5 failure domains.
+
+* Change your crush map and change the following lines :
+
+`step chooseleaf indep 0 type host` to  `step chooseleaf indep 0 type osd`
+ 
+
+
+### Using rados cli
+
+Ceph has a rados cli that will use radoslib to manipulate objects or perform some maintenance operation.
+
+  176  rados put nene /boot/vmlinuz-3.16.0-30-generic --pool=data
+  177  sudo rados put nene /boot/vmlinuz-3.16.0-30-generic --pool=data
+  178  rados -p data ls
+  179  ceph osd map data nene
+osdmap e113 pool 'data' (6) object 'nene' -> pg 6.963c555d (6.5d) -> up ([3,1], p3) acting ([3,1], p3)
+
 
 
 
