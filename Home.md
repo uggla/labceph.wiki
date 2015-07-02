@@ -57,7 +57,7 @@ You should have something like the following screenshot :
 
 ## Lab Ceph
 
-### Infrastucture
+### Infrastructure
 [[ /images/cephlab.png ]]
 
 ### Show the cluster status
@@ -86,6 +86,8 @@ However replication is set to 2. that's the reason why 20GB are already in use.
 
 ### List osd status and mapping then add new osds
 
+* List osd status and mapping entering :
+
 `ceph@cephadm:~/ceph-cluster$ ceph osd stat`
 
      osdmap e36: 4 osds: 4 up, 4 in
@@ -110,13 +112,11 @@ However replication is set to 2. that's the reason why 20GB are already in use.
      osd.2 up   in  weight 1 up_from 111 up_thru 111 down_at 109 last_clean_interval [13,108) 192.168.122.21:6800/11626 192.168.122.21:6801/11626 192.168.122.21:6804/11626 192.168.122.21:6805/11626 exists,up 1639a5d5-68be-4ae2-a91e-f1b0f414a6a3
      osd.3 up   in  weight 1 up_from 112 up_thru 112 down_at 109 last_clean_interval [18,108) 192.168.122.21:6808/11708 192.168.122.21:6809/11708 192.168.122.21:6810/11708 192.168.122.21:6811/11708 exists,up 769eb2cf-9c7a-4c22-bbd8-229f8484eac2
 
-
-
 2 x osd from node cephosd3 have not been installed.
 
 We are going to add them now.
 
-Connect to cephosd3 and enter :
+* Connect to cephosd3 and enter :
 
 `ceph@cephosd3:~$ df`
 
@@ -136,7 +136,7 @@ Connect to cephosd3 and enter :
 
 We will add the osds to the cluster.
 
-Return to cephadm and enter :
+* Return to cephadm and enter :
 
 `ceph-deploy osd prepare cephosd3:/osd/osd1`
 
@@ -146,7 +146,7 @@ Return to cephadm and enter :
 
 `ceph-deploy osd activate cephosd3:/osd/osd2`
 
-Check cluster status :
+* Check cluster status :
 
 `ceph@cephadm:~/ceph-cluster$ ceph -s`
 
@@ -168,11 +168,12 @@ Placement group number is set to 8 by default. http://ceph.com/docs/master/rados
 
 We need to increase pgp_num parameters and pg_num parameters to 100 (in our case) on each pool. This is required otherwise Ceph will complain on not enough placement groups.
 
-Update pgp_num :
+* Update pgp_num :
 
 `for i in $(ceph osd lspools | sed 's/,/ /g' | sed 's/[0-9]//g'); do echo $i; ceph osd pool set $i pgp_num 100; done`
 
-Update pg_num :
+* Update pg_num :
+
 `for i in $(ceph osd lspools | sed 's/,/ /g' | sed 's/[0-9]//g'); do echo $i; ceph osd pool set $i pg_num 100; done`
 
 
@@ -185,11 +186,11 @@ Update pg_num :
      e1: 1 mons at {cephosd1=192.168.122.20:6789/0}, election epoch 2, quorum 0 cephosd1
 
 
-Add a 2nd monitor :
+* Add a 2nd monitor :
 
 `ceph-deploy mon add cephosd2`    (this can take quite long).
 
-Add a 3rd monitor on cephosd3.
+* Add a 3rd monitor on cephosd3.
 
 * Check monitor status.
 
@@ -209,7 +210,11 @@ Note : Here we are using ceph-deploy to add monitors. Ceph-deploy is a script th
 
 The crush map is a binary file, it needs to be decompiled.
 
+* Decompile the crush map
+
 `crushtool -d crusmap.nene -o crusmap.nene.decomp`
+
+* Show the crush map
 
 `ceph@cephadm:~/ceph-cluster$ cat crusmap.nene.decomp`
 
@@ -289,7 +294,7 @@ The crush map is a binary file, it needs to be decompiled.
      
      # end crush map
 
-Modify the crush map by adding 2 racks.
+* Modify the crush map by adding 2 racks.
     
 `ceph@cephadm:~/ceph-cluster$ ceph osd crush add-bucket myrack rack`
 
@@ -298,6 +303,8 @@ Modify the crush map by adding 2 racks.
 `ceph@cephadm:~/ceph-cluster$ ceph osd crush add-bucket myotherrack rack`
 
      added bucket myotherrack type rack to crush map
+
+* Dump the crush map :
 
 `ceph@cephadm:~/ceph-cluster$ ceph osd getcrushmap -o crusmap.nene`
 
@@ -395,13 +402,13 @@ Modify the crush map by adding 2 racks.
      
      # end crush map
 
-Move rack under root :
+* Move rack under root :
 
 `ceph osd crush move myrack root=default`
 
 `ceph osd crush move myotherrack root=default`
 
-Move host under rack  :
+* Move host under rack  :
  
 `ceph osd crush move cephosd1 rack=myrack`
 
@@ -409,7 +416,7 @@ Move host under rack  :
 
 `ceph osd crush move cephosd3 rack=myotherrack`
 
-Dump your crush map and look at the results.
+* Dump your crush map againg and look at the results.
 
 * Another way to edit the crush map.
 
@@ -419,10 +426,12 @@ Dump your crush map and look at the results.
 
 `vi crusmap.nene.decomp`
 
-Change the name of your rack as an example.
+* Change the name of your rack as an example.
 
+* Compile the crush map and set it :
 
 `crushtool -c crusmap.nene.decomp -o crusmap.nene`
+
 
 `ceph osd setcrushmap -i crusmap.nene`
 
@@ -434,6 +443,27 @@ Change the name of your rack as an example.
 `ceph@cephadm:~/ceph-cluster$ ceph osd lspools`
 
      0 rbd,1 .rgw.root,2 .rgw.control,3 .rgw,4 .rgw.gc,5 .users.uid,6 .users.email,7 .users,8 .users.swift,9 .rgw.buckets.index,
+
+* Add a replicated pool :
+
+`ceph osd pool create data 128 128 replicated`
+
+* Show pool usage :
+
+`ceph@cephadm:~$ ceph df`
+
+GLOBAL:
+    SIZE       AVAIL      RAW USED     %RAW USED 
+    39805M     17114M       20578M         51.70 
+POOLS:
+    NAME             ID     USED     %USED     MAX AVAIL     OBJECTS 
+    rbd              0         0         0         8556M           0 
+    .rgw.root        1       848         0         8556M           3 
+    .rgw.control     2         0         0         8556M           8 
+    .rgw             3         0         0         8556M           0 
+    .rgw.gc          4         0         0         8556M          32 
+    .users.uid       5         0         0         8556M           0 
+    test-erasure     6         0         0        11408M           0 
 
 
 
