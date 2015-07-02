@@ -510,108 +510,130 @@ Here we will use the rados cli to push an object to our pool data.
 * You can now play with rados commands and try to do the same on the erasure coded pool.
 
 ## Using RDB
-[‎03/‎07/‎2015 00:59] Milesi, Cedric: 
-ceph-deploy --overwrite-conf install cephclient
-ceph-deploy --overwrite-conf admin cephclient
-depuis cephadm bien sur!
-ssh cephclient
-sudo -s
-cd /etc/ceph
-[‎03/‎07/‎2015 01:00] Milesi, Cedric: 
- scp ceph@cephadm:/etc/ceph/ceph.client.admin.keyring .
- ceph osd lspools
-rbd create 
-oublie ca
-la vraie commande
-rbd create myimage --size 1000
-[‎03/‎07/‎2015 01:02] Milesi, Cedric: 
-je reprends depuis osd lspools avec les outputs
-root@cephclient:/etc/ceph# ceph osd lspools
-0 rbd,1 .rgw.root,2 .rgw.control,3 .rgw,4 .rgw.gc,5 .users.uid,10 data,
-root@cephclient:/etc/ceph# rbd create myimage --size 1000
-root@cephclient:/etc/ceph# rbd ls
-note that the user can create as many image as he wants
-[‎03/‎07/‎2015 01:03] Milesi, Cedric: 
-rbd map myimage
-root@cephclient:/etc/ceph# fdisk /dev/rbd0 
-Device contains neither a valid DOS partition table, nor Sun, SGI or OSF disklabel
-Building a new DOS disklabel with disk identifier 0x3fc85fdf.
-Changes will remain in memory only, until you decide to write them.
-After that, of course, the previous content won't be recoverable.
 
-Warning: invalid flag 0x0000 of partition table 4 will be corrected by w(rite)
+* Deploy ceph on the client from cephadm.
 
-Command (m for help): q
-root@cephclient:/etc/ceph# mkfs.ext4 /dev/rbd0 
-mke2fs 1.42.9 (4-Feb-2014)
-Filesystem label=
-OS type: Linux
-Block size=4096 (log=2)
-Fragment size=4096 (log=2)
-Stride=1024 blocks, Stripe width=1024 blocks
-64000 inodes, 256000 blocks
-12800 blocks (5.00%) reserved for the super user
-First data block=0
-Maximum filesystem blocks=264241152
-8 block groups
-32768 blocks per group, 32768 fragments per group
-8000 inodes per group
-Superblock backups stored on blocks: 
-	32768, 98304, 163840, 229376
+`ceph-deploy --overwrite-conf install cephclient`
 
-Allocating group tables: done                            
-Writing inode tables: done                            
-Creating journal (4096 blocks): done
-Writing superblocks and filesystem accounting information: done
+`ceph-deploy --overwrite-conf admin cephclient`
 
-[‎03/‎07/‎2015 01:04] Milesi, Cedric: 
-root@cephclient:/etc/ceph# mkdir /mydata
-root@cephclient:/etc/ceph# mount /dev/rbd0 /mydata/
-[‎03/‎07/‎2015 01:04] Ribaud, Rene: 
-youpi
-[‎03/‎07/‎2015 01:04] Milesi, Cedric: 
-root@cephclient:/etc/ceph# df -h
-Filesystem                    Size  Used Avail Use% Mounted on
-/dev/mapper/cephadm--vg-root  8.5G  1.4G  6.8G  17% /
-none                          4.0K     0  4.0K   0% /sys/fs/cgroup
-udev                          486M  4.0K  486M   1% /dev
-tmpfs                         100M  404K   99M   1% /run
-none                          5.0M     0  5.0M   0% /run/lock
-none                          497M   12K  497M   1% /run/shm
-none                          100M     0  100M   0% /run/user
-/dev/vda1                     236M   38M  186M  17% /boot
-/dev/rbd0                     969M  1.3M  902M   1% /mydata
-root@cephclient:/etc/ceph# ceph df
-GLOBAL:
-    SIZE       AVAIL      RAW USED     %RAW USED 
-    59707M     25608M       30931M         51.80 
-POOLS:
-    NAME             ID     USED       %USED     MAX AVAIL     OBJECTS 
-    rbd              0      36900k      0.06        12793M          16 
-    .rgw.root        1         848         0        12793M           3 
-    .rgw.control     2           0         0        12793M           8 
-    .rgw             3           0         0        12793M           0 
-    .rgw.gc          4           0         0        12793M          32 
-    .users.uid       5           0         0        12793M           0 
-    data             10          0         0        12793M           0 
-[‎03/‎07/‎2015 01:05] Ribaud, Rene: 
-super.
-[‎03/‎07/‎2015 01:05] Milesi, Cedric: 
-root@cephclient:/etc/ceph# cp /boot/initrd.img-3.16.0-30-generic /mydata/
-root@cephclient:/etc/ceph# ceph df
-GLOBAL:
-    SIZE       AVAIL      RAW USED     %RAW USED 
-    59707M     25542M       30996M         51.91 
-POOLS:
-    NAME             ID     USED       %USED     MAX AVAIL     OBJECTS 
-    rbd              0      63548k      0.10        12750M          22 
-    .rgw.root        1         848         0        12750M           3 
-    .rgw.control     2           0         0        12750M           8 
-    .rgw             3           0         0        12750M           0 
-    .rgw.gc          4           0         0        12750M          32 
-    .users.uid       5           0         0        12750M           0 
-    data             10          0         0        12750M           0 
-en fait pour les 2 dernieres commandes je montre que l'on fait du thinprovisionning 
+Note, we are deploying a complete set of tool for ceph. This is the hammer method to make it simple.
+
+Usually on the client you will install only the client part of ceph (rbd + module) depending of your distribution.
+
+* Copy the keyring file to allow our client to connect to ceph
+
+`ssh cephclient`
+
+`sudo -s`
+
+`cd /etc/ceph`
+
+` scp ceph@cephadm:/etc/ceph/ceph.client.admin.keyring .`
+
+* Create a rbd block device
+
+`root@cephclient:/etc/ceph# ceph osd lspools`
+
+     0 rbd,1 .rgw.root,2 .rgw.control,3 .rgw,4 .rgw.gc,5 .users.uid,10 data,
+
+`root@cephclient:/etc/ceph# rbd create myimage --size 1000`
+
+`root@cephclient:/etc/ceph# rbd ls`
+
+Note that you can create several images if you wish to.
+
+* Map your block device
+
+`rbd map myimage`
+
+We have now a block device file that can be used like any other ones.
+
+* Prepare the kitchen...
+
+`root@cephclient:/etc/ceph# fdisk /dev/rbd0 `
+
+     .... fdisk stuff .....
+
+`root@cephclient:/etc/ceph# mkfs.ext4 /dev/rbd0 `
+
+     mke2fs 1.42.9 (4-Feb-2014)
+     Filesystem label=
+     OS type: Linux
+     Block size=4096 (log=2)
+     Fragment size=4096 (log=2)
+     Stride=1024 blocks, Stripe width=1024 blocks
+     64000 inodes, 256000 blocks
+     12800 blocks (5.00%) reserved for the super user
+     First data block=0
+     Maximum filesystem blocks=264241152
+     8 block groups
+     32768 blocks per group, 32768 fragments per group
+     8000 inodes per group
+     Superblock backups stored on blocks: 
+     	32768, 98304, 163840, 229376
+     
+     Allocating group tables: done                            
+     Writing inode tables: done                            
+     Creating journal (4096 blocks): done
+     Writing superblocks and filesystem accounting information: done
+     
+`root@cephclient:/etc/ceph# mkdir /mydata`
+
+`root@cephclient:/etc/ceph# mount /dev/rbd0 /mydata/`
+
+`root@cephclient:/etc/ceph# df -h`
+
+     Filesystem                    Size  Used Avail Use% Mounted on
+     /dev/mapper/cephadm--vg-root  8.5G  1.4G  6.8G  17% /
+     none                          4.0K     0  4.0K   0% /sys/fs/cgroup
+     udev                          486M  4.0K  486M   1% /dev
+     tmpfs                         100M  404K   99M   1% /run
+     none                          5.0M     0  5.0M   0% /run/lock
+     none                          497M   12K  497M   1% /run/shm
+     none                          100M     0  100M   0% /run/user
+     /dev/vda1                     236M   38M  186M  17% /boot
+     /dev/rbd0                     969M  1.3M  902M   1% /mydata
+
+Cool isn't it ?
+
+
+* Thin provisioning !
+
+`root@cephclient:/etc/ceph# ceph df`
+
+     GLOBAL:
+         SIZE       AVAIL      RAW USED     %RAW USED 
+         59707M     25608M       30931M         51.80 
+     POOLS:
+         NAME             ID     USED       %USED     MAX AVAIL     OBJECTS 
+         rbd              0      36900k      0.06        12793M          16 
+         .rgw.root        1         848         0        12793M           3 
+         .rgw.control     2           0         0        12793M           8 
+         .rgw             3           0         0        12793M           0 
+         .rgw.gc          4           0         0        12793M          32 
+         .users.uid       5           0         0        12793M           0 
+         data             10          0         0        12793M           0 
+
+`root@cephclient:/etc/ceph# cp /boot/initrd.img-3.16.0-30-generic /mydata/`
+
+`root@cephclient:/etc/ceph# ceph df`
+
+     GLOBAL:
+         SIZE       AVAIL      RAW USED     %RAW USED 
+         59707M     25542M       30996M         51.91 
+     POOLS:
+         NAME             ID     USED       %USED     MAX AVAIL     OBJECTS 
+         rbd              0      63548k      0.10        12750M          22 
+         .rgw.root        1         848         0        12750M           3 
+         .rgw.control     2           0         0        12750M           8 
+         .rgw             3           0         0        12750M           0 
+         .rgw.gc          4           0         0        12750M          32 
+         .users.uid       5           0         0        12750M           0 
+         data             10          0         0        12750M           0 
+
+You can see that ceph is doing thin provisioning, we are presenting a 1GB volume to the client and ceph is showing only the real data used ~64MB. 
+
 
 ## Using Rados gateway with python
 
@@ -711,6 +733,16 @@ ceph osd rm 2
 
 Do you really want a training to break a server ?
 Just make sure ceph survive the osd failure.
+
+## Devstack and openstack
+
+We are lacking time to prepare this part.
+
+But there is a link to a really cool documentation written by Sebastien Han providing a mgic stackrc to install ceph as a devstack backend.
+
+http://www.sebastien-han.fr/blog/2013/08/16/best-localrc-for-devstack
+
+Feel free also to look at Sebastien's site, you will find good pieces of informations about openstack and ceph.
 
 ceph@cephclient:~$ cat swift.py
 import swiftclient
