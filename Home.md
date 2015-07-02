@@ -54,63 +54,57 @@ You should have the somthing like the following screenshot :
 
 ***
 
-***
+## Lab Ceph
 
+### Show the cluster status
+* Connect on cephadm system and enter :
+* Change directory into ~/ceph-cluster and enter :
 
+`ceph@cephadm:~/ceph-cluster$ ceph -s`
 
-Show the cluster status
-
-
-    Change directory into ~/ceph-cluster
-
-    Connect on cephadm system and enter :
-
-
-
-ceph@cephadm:~/ceph-cluster$ ceph -s
-    cluster ef6445a1-0c64-4a33-8994-884bb1f9458f
+     cluster ef6445a1-0c64-4a33-8994-884bb1f9458f
      health HEALTH_OK
-     monmap e1: 1 mons at {cephosd1=192.168.122.20:6789/0}
+     monmap e1: **1 mons** at {cephosd1=192.168.122.20:6789/0}
             election epoch 2, quorum 0 cephosd1
-     osdmap e20: 4 osds: 4 up, 4 in
+     osdmap e20: **4 osds**: 4 up, 4 in
       pgmap v30: 64 pgs, 1 pools, 0 bytes data, 0 objects
-            20573 MB used, 17119 MB / 39805 MB avail
+            **20573 MB used**, 17119 MB / **39805 MB avail**
                   64 active+clean
 
 
-The above command give the health of your cluster and composition
-Currently our ceph cluster has 1 monitor and 4 OSD on 2 servers (cephosd1 & cephosd2).
+The above command give the health of your cluster and composition.
+
+Currently our Ceph cluster has 1 monitor and 4 OSD on 2 servers (cephosd1 & cephosd2).
+
 Each osd is 10GB. So our storage cluster available space is 40GB.
 
 However replication is set to 2. that's the reason why 20GB are already in use.
 
+### List osd status and add new osds
 
+`ceph@cephadm:~/ceph-cluster$ ceph osd stat`
 
-
-
-    List osd status and add new osds
-
-
-
-ceph@cephadm:~/ceph-cluster$ ceph osd stat
      osdmap e36: 4 osds: 4 up, 4 in
 
-2 osds from node cephosd3 have not been installed.
+2 x osd from node cephosd3 have not been installed.
+
 We are going to add them now.
 
 Connect to cephosd3 and enter :
-ceph@cephosd3:~$ df
-Filesystem                   1K-blocks    Used Available Use% Mounted on
-/dev/mapper/cephadm--vg-root   8907816 1481224   6951048  18% /
-none                                 4       0         4   0% /sys/fs/cgroup
-udev                            497644       4    497640   1% /dev
-tmpfs                           101764     416    101348   1% /run
-none                              5120       0      5120   0% /run/lock
-none                            508808       8    508800   1% /run/shm
-none                            102400       0    102400   0% /run/user
-/dev/vda1                       240972   38062    190469  17% /boot
-/dev/vdb                      10190136   23028   9626436   1% /osd/osd1
-/dev/vdc                      10190136   23028   9626436   1% /osd/osd2
+
+`ceph@cephosd3:~$ df`
+
+  Filesystem                   1K-blocks    Used Available Use% Mounted on
+  /dev/mapper/cephadm--vg-root   8907816 1481224   6951048  18% /
+  none                                 4       0         4   0% /sys/fs/cgroup
+  udev                            497644       4    497640   1% /dev
+  tmpfs                           101764     416    101348   1% /run
+  none                              5120       0      5120   0% /run/lock
+  none                            508808       8    508800   1% /run/shm
+  none                            102400       0    102400   0% /run/user
+  /dev/vda1                       240972   38062    190469  17% /boot
+  /dev/vdb                      10190136   23028   9626436   1% /osd/osd1
+  /dev/vdc                      10190136   23028   9626436   1% /osd/osd2
 
 2 fses /osd/osd1 and /osd/osd2 have been created on top of disk.
 
