@@ -463,6 +463,8 @@ The crush map is a binary file, it needs to be decompiled.
          .rgw             3         0         0         8556M           0 
          .rgw.gc          4         0         0         8556M          32 
          .users.uid       5         0         0         8556M           0 
+         data             6      6196k      0.01         8526M           1
+
     
 * Change the failure domain
 We need to change the failure domain to create a 3+2 erasure coded pool.
@@ -474,20 +476,38 @@ We will set it to osd in order to have 6>5 failure domains.
 * Change your crush map and change the following lines :
 
 `step chooseleaf indep 0 type host` to  `step chooseleaf indep 0 type osd`
- 
+
+* Create an erasure coded pool :
+
+`ceph@cephadm:~/ceph-cluster$ ceph osd erasure-code-profile set myprofile k=3 m=2`
+
+`ceph@cephadm:~/ceph-cluster$ ceph osd pool create test-erasure-3-2 128 128 erasure myprofile`
+
+     pool 'test-erasure-3-2' created
 
 
 ### Using rados cli
 
-Ceph has a rados cli that will use radoslib to manipulate objects or perform some maintenance operation.
+Ceph has a rados cli that will use radoslib to manipulate objects or perform maintenance operations.
 
-  176  rados put nene /boot/vmlinuz-3.16.0-30-generic --pool=data
-  177  sudo rados put nene /boot/vmlinuz-3.16.0-30-generic --pool=data
-  178  rados -p data ls
-  179  ceph osd map data nene
-osdmap e113 pool 'data' (6) object 'nene' -> pg 6.963c555d (6.5d) -> up ([3,1], p3) acting ([3,1], p3)
+Here we will use the rados cli to push an object to our pool data.
 
+* Push a file to a pool and list the pool objects
+`rados put nene /boot/vmlinuz-3.16.0-30-generic --pool=data`
 
+`sudo rados put nene /boot/vmlinuz-3.16.0-30-generic --pool=data`
+
+`rados -p data ls`
+
+* Get the osd used by the file.
+
+`ceph osd map data nene`
+
+     osdmap e113 pool 'data' (6) object 'nene' -> pg 6.963c555d (6.5d) -> up ([3,1], p3) acting ([3,1], p3)
+
+[3,1] means that our object use the osd 3 and 1. (replication to 2)
+
+* You can now play with rados commands and try to do the same on the erasure coded pool.
 
 
 ceph@cephclient:~$ cat swift.py
