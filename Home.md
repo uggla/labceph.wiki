@@ -22,6 +22,7 @@ This is an ansible host file for configuring the host server.
 * Execute the script to setup the host server(s)
 
 `cd labceph`
+
 `./prepareHost.sh`
 
 ### Virtual machines and Ceph setup
@@ -29,6 +30,7 @@ This is an ansible host file for configuring the host server.
 * Execute the script that will deploy the environment
 
 `cd labceph `
+
 `./deploy.sh`
 
 This should install the virtual machines required to run the ceph cluster.
@@ -46,7 +48,7 @@ This should install the virtual machines required to run the ceph cluster.
 
 Start firefox (need a local X server) and connect to the gateway :
 http://cephgw:7080
-You should have the somthing like the following screenshot :
+You should have something like the following screenshot :
 
 [[ /images/cephgw.png ]]
 
@@ -82,11 +84,33 @@ Each osd is 10GB. So our storage cluster available space is 40GB.
 
 However replication is set to 2. that's the reason why 20GB are already in use.
 
-### List osd status and add new osds
+### List osd status and mapping then add new osds
 
 `ceph@cephadm:~/ceph-cluster$ ceph osd stat`
 
      osdmap e36: 4 osds: 4 up, 4 in
+
+`ceph@cephadm:~$ ceph osd dump`
+     epoch 113
+     fsid 47ef71a5-f910-42be-8f6a-f977e085a53c
+     created 2015-07-02 17:10:32.667425
+     modified 2015-07-02 18:58:13.560290
+     flags
+     pool 0 'rbd' replicated size 2 min_size 1 crush_ruleset 0 object_hash rjenkins pg_num 128 pgp_num 128 last_change 56 flags hashpspool stripe_width 0
+     pool 1 '.rgw.root' replicated size 2 min_size 1 crush_ruleset 0 object_hash rjenkins pg_num 128 pgp_num 128 last_change 57 owner 18446744073709551615 flags hashpspool stripe_width 0
+     pool 2 '.rgw.control' replicated size 2 min_size 1 crush_ruleset 0 object_hash rjenkins pg_num 128 pgp_num 128 last_change 58 owner 18446744073709551615 flags hashpspool stripe_width 0
+     pool 3 '.rgw' replicated size 2 min_size 1 crush_ruleset 0 object_hash rjenkins pg_num 128 pgp_num 128 last_change 59 owner 18446744073709551615 flags hashpspool stripe_width 0
+     pool 4 '.rgw.gc' replicated size 2 min_size 1 crush_ruleset 0 object_hash rjenkins pg_num 128 pgp_num 128 last_change 60 owner 18446744073709551615 flags hashpspool stripe_width 0
+     pool 5 '.users.uid' replicated size 2 min_size 1 crush_ruleset 0 object_hash rjenkins pg_num 128 pgp_num 128 last_change 61 owner 18446744073709551615 flags hashpspool stripe_width 0
+     pool 6 'data' replicated size 2 min_size 1 crush_ruleset 0 object_hash rjenkins pg_num 128 pgp_num 128 last_change 102 flags hashpspool stripe_width 0
+     max_osd 6
+     osd.0 up   in  weight 1 up_from 4 up_thru 112 down_at 0 last_clean_interval [0,0) 192.168.122.20:6800/10438 192.168.122.20:6801/10438 192.168.122.20:6802/10438 192.168.122.20:6803/10438 exists,up 4267a66d-e484-4e75-a325-f716f23ce6c0
+     osd.1 up   in  weight 1 up_from 8 up_thru 112 down_at 0 last_clean_interval [0,0) 192.168.122.20:6804/10834 192.168.122.20:6805/10834 192.168.122.20:6806/10834 192.168.122.20:6807/10834 exists,up 1d5a4e24-20ad-423b-8b75-06c0c8ef3d09
+     osd.2 up   in  weight 1 up_from 111 up_thru 111 down_at 109 last_clean_interval [13,108) 192.168.122.21:6800/11626 192.168.122.21:6801/11626 192.168.122.21:6804/11626 192.168.122.21:6805/11626 exists,up 1639a5d5-68be-4ae2-a91e-f1b0f414a6a3
+     osd.3 up   in  weight 1 up_from 112 up_thru 112 down_at 109 last_clean_interval [18,108) 192.168.122.21:6808/11708 192.168.122.21:6809/11708 192.168.122.21:6810/11708 192.168.122.21:6811/11708 exists,up 769eb2cf-9c7a-4c22-bbd8-229f8484eac2
+     osd.4 up   in  weight 1 up_from 65 up_thru 98 down_at 0 last_clean_interval [0,0) 192.168.122.22:6800/9474 192.168.122.22:6801/9474 192.168.122.22:6802/9474 192.168.122.22:6803/9474 exists,up 95ec10b9-4983-4634-81e0-b9d29fe959df
+     osd.5 up   in  weight 1 up_from 69 up_thru 98 down_at 0 last_clean_interval [0,0) 192.168.122.22:6804/10120 192.168.122.22:6805/10120 192.168.122.22:6806/10120 192.168.122.22:6807/10120 exists,up 50d9bcf3-9b11-4094-87fd-d017cfb049fd
+
 
 2 x osd from node cephosd3 have not been installed.
 
