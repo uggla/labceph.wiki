@@ -1,0 +1,539 @@
+# LAB CEPH
+
+## Lab preparation: (for instructor)
+
+We have created a set of ansible script to automatically setup the environment for the test. Those scripts are stored on github.  Here is the procedure to setup the lab:
+
+### Host setup
+    
+* Install  git on your server
+
+`apt-get install git`
+
+* Clone the deployment toolkit
+
+`git clone  https://github.com/uggla/labceph`
+
+* Install the required environment on the lab hosts
+
+* Configure your labhost file.
+This is an ansible host file for configuring the host server.
+
+* Execute the script to setup the host server(s)
+
+`cd labceph`
+`./prepareHost.sh`
+
+### Virtual machines and Ceph setup
+
+* Execute the script that will deploy the environment
+
+`cd labceph `
+`./deploy.sh`
+
+This should install the virtual machines required to run the ceph cluster.
+
+### Verify the installation
+
+* Connect to the ceph admin node (credentials are ceph/ceph):
+
+`ssh ceph@cephadm`
+
+* Check cluster status
+
+`ceph -s`
+
+
+Start firefox (need a local X server) and connect to the gateway :
+http://cephgw:7080
+You should have the somthing like the following screenshot :
+
+
+<<Put in place infra schema>>
+
+
+***
+
+***
+
+
+
+Show the cluster status
+
+
+    Change directory into ~/ceph-cluster
+
+    Connect on cephadm system and enter :
+
+
+
+ceph@cephadm:~/ceph-cluster$ ceph -s
+    cluster ef6445a1-0c64-4a33-8994-884bb1f9458f
+     health HEALTH_OK
+     monmap e1: 1 mons at {cephosd1=192.168.122.20:6789/0}
+            election epoch 2, quorum 0 cephosd1
+     osdmap e20: 4 osds: 4 up, 4 in
+      pgmap v30: 64 pgs, 1 pools, 0 bytes data, 0 objects
+            20573 MB used, 17119 MB / 39805 MB avail
+                  64 active+clean
+
+
+The above command give the health of your cluster and composition
+Currently our ceph cluster has 1 monitor and 4 OSD on 2 servers (cephosd1 & cephosd2).
+Each osd is 10GB. So our storage cluster available space is 40GB.
+
+However replication is set to 2. that's the reason why 20GB are already in use.
+
+
+
+
+
+    List osd status and add new osds
+
+
+
+ceph@cephadm:~/ceph-cluster$ ceph osd stat
+     osdmap e36: 4 osds: 4 up, 4 in
+
+2 osds from node cephosd3 have not been installed.
+We are going to add them now.
+
+Connect to cephosd3 and enter :
+ceph@cephosd3:~$ df
+Filesystem                   1K-blocks    Used Available Use% Mounted on
+/dev/mapper/cephadm--vg-root   8907816 1481224   6951048  18% /
+none                                 4       0         4   0% /sys/fs/cgroup
+udev                            497644       4    497640   1% /dev
+tmpfs                           101764     416    101348   1% /run
+none                              5120       0      5120   0% /run/lock
+none                            508808       8    508800   1% /run/shm
+none                            102400       0    102400   0% /run/user
+/dev/vda1                       240972   38062    190469  17% /boot
+/dev/vdb                      10190136   23028   9626436   1% /osd/osd1
+/dev/vdc                      10190136   23028   9626436   1% /osd/osd2
+
+2 fses /osd/osd1 and /osd/osd2 have been created on top of disk.
+
+We will add the osds to the cluster.
+Back to cephadm enter :
+ceph-deploy osd prepare cephosd3:/osd/osd1
+ceph-deploy osd activate cephosd3:/osd/osd1
+ceph-deploy osd prepare cephosd3:/osd/osd2
+ceph-deploy osd activate cephosd3:/osd/osd2
+
+Check cluster status :
+
+ceph@cephadm:~/ceph-cluster$ ceph -s
+    cluster 1517094d-138f-4b3b-bcd8-cbc2f88607ac
+     health HEALTH_WARN
+            clock skew detected on mon.cephosd3
+     monmap e3: 3 mons at {cephosd1=192.168.122.20:6789/0,cephosd2=192.168.122.21:6789/0,cephosd3=192.168.122.22:6789/0}
+            election epoch 8, quorum 0,1,2 cephosd1,cephosd2,cephosd3
+     osdmap e44: 6 osds: 6 up, 6 in
+      pgmap v832: 136 pgs, 10 pools, 1789 bytes data, 52 objects
+            30873 MB used, 25666 MB / 59707 MB avail
+                 136 active+clean
+
+We have 6 osds now. You can notice that the available space is now 60GB
+
+Update pg_num and pgp_num (increase placement groups) To elaborate.....
+for i in $(ceph osd lspools | sed 's/,/ /g' | sed 's/[0-9]//g'); do echo $i; ceph osd pool set $i pgp_num 128; ceph osd pool set $i pg_num 128; done
+
+
+    Monitor status and add monitors
+
+
+
+ceph@cephadm:~/ceph-cluster$ ceph mon stat
+e1: 1 mons at {cephosd1=192.168.122.20:6789/0}, election epoch 2, quorum 0 cephosd1
+
+
+Add a 2nd monitor :
+ceph-deploy mon add cephosd2    (sometimes this can take quite long).
+
+Add a 3rd monitor 
+
+ceph@cephadm:~/ceph-cluster$ ceph mon stat
+e3: 3 mons at {cephosd1=192.168.122.20:6789/0,cephosd2=192.168.122.21:6789/0,cephosd3=192.168.122.22:6789/0}, election epoch 8, quorum 0,1,2 cephosd1,cephosd2,cephosd3
+
+We have now a odd number of monitors so monitors are now fully redundant.
+
+Note : Here we are using ceph-deploy to add monitors. Ceph-deploy is a script that wrap ceph  "low level" commands. So this is possible to add a monitor manually and to have more control.
+
+
+
+    CRUSH map
+
+
+Dump the crush map.
+ceph osd getcrushmap -o crusmap.nene
+
+The crush map is a binary file, it needs to be decompiled.
+crushtool -d crusmap.nene -o crusmap.nene.decomp
+
+ceph@cephadm:~/ceph-cluster$ cat crusmap.nene.decomp
+# begin crush map
+tunable choose_local_tries 0
+tunable choose_local_fallback_tries 0
+tunable choose_total_tries 50
+tunable chooseleaf_descend_once 1
+tunable straw_calc_version 1
+
+# devices
+device 0 osd.0
+device 1 osd.1
+device 2 osd.2
+device 3 osd.3
+device 4 osd.4
+device 5 osd.5
+
+# types
+type 0 osd
+type 1 host
+type 2 chassis
+type 3 rack
+type 4 row
+type 5 pdu
+type 6 pod
+type 7 room
+type 8 datacenter
+type 9 region
+type 10 root
+
+# buckets
+host cephosd1 {
+        id -2           # do not change unnecessarily
+        # weight 0.020
+        alg straw
+        hash 0  # rjenkins1
+        item osd.0 weight 0.010
+        item osd.1 weight 0.010
+}
+host cephosd2 {
+        id -3           # do not change unnecessarily
+        # weight 0.020
+        alg straw
+        hash 0  # rjenkins1
+        item osd.2 weight 0.010
+        item osd.3 weight 0.010
+}
+host cephosd3 {
+        id -4           # do not change unnecessarily
+        # weight 0.020
+        alg straw
+        hash 0  # rjenkins1
+        item osd.4 weight 0.010
+        item osd.5 weight 0.010
+}
+root default {
+        id -1           # do not change unnecessarily
+        # weight 0.060
+        alg straw
+        hash 0  # rjenkins1
+        item cephosd1 weight 0.020
+        item cephosd2 weight 0.020
+        item cephosd3 weight 0.020
+}
+
+# rules
+rule replicated_ruleset {
+        ruleset 0
+        type replicated
+        min_size 1
+        max_size 10
+        step take default
+        step chooseleaf firstn 0 type host
+        step emit
+}
+
+# end crush map
+
+Modify the crush map by adding 2 racks.
+    
+ceph@cephadm:~/ceph-cluster$ ceph osd crush add-bucket myrack rack
+added bucket myrack type rack to crush map
+ceph@cephadm:~/ceph-cluster$ ceph osd crush add-bucket myotherrack rack
+added bucket myotherrack type rack to crush map
+ceph@cephadm:~/ceph-cluster$ ceph osd getcrushmap -o crusmap.nene
+got crush map from osdmap epoch 46
+ceph@cephadm:~/ceph-cluster$ crushtool -d crusmap.nene -o crusmap.nene.decomp
+ceph@cephadm:~/ceph-cluster$ cat crusmap.nene.decomp
+    
+# begin crush map
+tunable choose_local_tries 0
+tunable choose_local_fallback_tries 0
+tunable choose_total_tries 50
+tunable chooseleaf_descend_once 1
+tunable straw_calc_version 1
+
+# devices
+device 0 osd.0
+device 1 osd.1
+device 2 osd.2
+device 3 osd.3
+device 4 osd.4
+device 5 osd.5
+
+# types
+type 0 osd
+type 1 host
+type 2 chassis
+type 3 rack
+type 4 row
+type 5 pdu
+type 6 pod
+type 7 room
+type 8 datacenter
+type 9 region
+type 10 root
+
+# buckets
+host cephosd1 {
+        id -2           # do not change unnecessarily
+        # weight 0.020
+        alg straw
+        hash 0  # rjenkins1
+        item osd.0 weight 0.010
+        item osd.1 weight 0.010
+}
+host cephosd2 {
+        id -3           # do not change unnecessarily
+        # weight 0.020
+        alg straw
+        hash 0  # rjenkins1
+        item osd.2 weight 0.010
+        item osd.3 weight 0.010
+}
+host cephosd3 {
+        id -4           # do not change unnecessarily
+        # weight 0.020
+        alg straw
+        hash 0  # rjenkins1
+        item osd.4 weight 0.010
+        item osd.5 weight 0.010
+}
+root default {
+        id -1           # do not change unnecessarily
+        # weight 0.060
+        alg straw
+        hash 0  # rjenkins1
+        item cephosd1 weight 0.020
+        item cephosd2 weight 0.020
+        item cephosd3 weight 0.020
+}
+rack myrack {
+        id -5           # do not change unnecessarily
+        # weight 0.000
+        alg straw
+        hash 0  # rjenkins1
+}
+rack myotherrack {
+        id -6           # do not change unnecessarily
+        # weight 0.000
+        alg straw
+        hash 0  # rjenkins1
+}
+
+# rules
+rule replicated_ruleset {
+        ruleset 0
+        type replicated
+        min_size 1
+        max_size 10
+        step take default
+        step chooseleaf firstn 0 type host
+        step emit
+}
+
+# end crush map
+
+Move rack under root :
+
+ceph osd crush move myrack root=default
+ceph osd crush move myotherrack root=default
+
+Move host under rack  :
+Open another terminal and 
+    
+    
+    
+ceph osd crush move cephosd1 rack=myrack
+ceph osd crush move cephosd2 rack=myrack
+ceph osd crush move cephosd3 rack=myotherrack
+ceph osd getcrushmap -o crusmap.nene
+crushtool -d crusmap.nene -o crusmap.nene.decomp
+cat crusmap.nene.decomp
+
+
+
+
+
+
+ceph@cephadm:~/ceph-cluster$ ceph osd lspools
+0 rbd,1 .rgw.root,2 .rgw.control,3 .rgw,4 .rgw.gc,5 .users.uid,6 .users.email,7 .users,8 .users.swift,9 .rgw.buckets.index,
+# begin crush map
+tunable choose_local_tries 0
+tunable choose_local_fallback_tries 0
+tunable choose_total_tries 50
+tunable chooseleaf_descend_once 1
+tunable straw_calc_version 1
+
+# devices
+device 0 osd.0
+device 1 osd.1
+device 2 osd.2
+device 3 osd.3
+device 4 osd.4
+device 5 osd.5
+
+# types
+type 0 osd
+type 1 host
+type 2 chassis
+type 3 rack
+type 4 row
+type 5 pdu
+type 6 pod
+type 7 room
+type 8 datacenter
+type 9 region
+type 10 root
+
+# buckets
+root default {
+        id -1           # do not change unnecessarily
+        # weight 0.000
+        alg straw
+        hash 0  # rjenkins1
+}
+host cephosd1 {
+        id -2           # do not change unnecessarily
+        # weight 0.020
+        alg straw
+        hash 0  # rjenkins1
+        item osd.0 weight 0.010
+        item osd.1 weight 0.010
+}
+host cephosd2 {
+        id -3           # do not change unnecessarily
+        # weight 0.020
+        alg straw
+        hash 0  # rjenkins1
+        item osd.2 weight 0.010
+        item osd.3 weight 0.010
+}
+host cephosd3 {
+        id -4           # do not change unnecessarily
+        # weight 0.020
+        alg straw
+        hash 0  # rjenkins1
+        item osd.4 weight 0.010
+        item osd.5 weight 0.010
+}
+rack myrack {
+        id -5           # do not change unnecessarily
+        # weight 0.040
+        alg straw
+        hash 0  # rjenkins1
+        item cephosd1 weight 0.020
+        item cephosd2 weight 0.020
+}
+rack myotherrack {
+        id -6           # do not change unnecessarily
+        # weight 0.020
+        alg straw
+        hash 0  # rjenkins1
+        item cephosd3 weight 0.020
+}
+
+# rules
+rule replicated_ruleset {
+        ruleset 0
+        type replicated
+        min_size 1
+        max_size 10
+        step take default
+        step chooseleaf firstn 0 type host
+        step emit
+}
+
+
+
+
+# end crush map
+
+for i in $(ceph osd lspools | sed 's/,/ /g' | sed 's/[0-9]//g'); do echo $i; ceph osd pool set $i pgp_num 128; ceph osd pool set $i pg_num 128; done
+
+
+
+
+
+
+
+ceph@cephclient:~$ cat swift.py
+import swiftclient
+user = 'johndoe:swift'
+key = "rVyT98Vsmmnfe1UkXkmEHGO7pBIvrUCPCwufCi1w"
+
+conn = swiftclient.Connection(
+        user=user,
+        key=key,
+        authurl='http://cephgw:7480/auth',
+)
+
+
+
+
+radosgw-admin user create --uid=johndoe --display-name="John Doe" --email=john@example.com
+radosgw-admin subuser create --uid=johndoe --subuser=johndoe:swift --access=full
+
+
+radosgw-admin key create --uid=johndoe --subuser=johndoe:swift --key-type=swift --gen-secret
+
+
+ 152  history
+  153  ceph pg map {
+  154  ceph pg map
+  155  ceph pg dump
+  156  ceph pg dump | grep -c active
+  157  ceph pg dump --json
+  158  ceph pg dump -json
+  159  ceph pg dump --format=json
+  160  ceph pg dump --format=json --help
+  161  ceph pg dump --format=json-pretty
+  162  ceph pg dump --format=json-pretty | more
+  163  ceph osd map
+  164  ceph osd map rdb
+  165  ceph osd map rbd
+  166  rados put nene /boot/vmlinuz --pool=data
+  167  cesph lspool
+  168  ceph lspool
+  169  ceph lspools
+  170  ll /boot/vmlinuz-3.16.0-30-generic
+  171  ceph osl lspool
+  172  ceph osd lspool
+  173  ceph osd lspools
+  174  ceph osd pool create
+  175  ceph osd pool create data 128 128 replicated
+  176  rados put nene /boot/vmlinuz-3.16.0-30-generic --pool=data
+  177  sudo rados put nene /boot/vmlinuz-3.16.0-30-generic --pool=data
+  178  rados -p data ls
+  179  ceph osd map data nene
+  180  cat crusmap.nene.decomp
+  181  ceph osd map data nene
+  182  ceph osd getcrushmap -o crusmap.nene
+  183  crushtool -d crusmap.nene -o crusmap.nene.decomp
+  184  cat crusmap.nene.decomp
+  185  vi crusmap.nene.decomp
+  186  crushtool -c crusmap.nene.decomp -o crusmap.nene
+  187  ceph osd setcrushmap -i crusmap.nene
+  188  ceph -s
+  189  ceph osd map data nene
+  190  vi crusmap.nene.decomp
+  191  ceph -s
+  192  ceph osd stat
+  193  vi crusmap.nene.decomp
+  194  crushtool -c crusmap.nene.decomp -o crusmap.nene
+  195  ceph osd setcrushmap -i crusmap.nene
+
+
