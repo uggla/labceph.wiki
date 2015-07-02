@@ -96,31 +96,37 @@ Connect to cephosd3 and enter :
 
 `ceph@cephosd3:~$ df`
 
-  Filesystem                   1K-blocks    Used Available Use% Mounted on
-  /dev/mapper/cephadm--vg-root   8907816 1481224   6951048  18% /
-  none                                 4       0         4   0% /sys/fs/cgroup
-  udev                            497644       4    497640   1% /dev
-  tmpfs                           101764     416    101348   1% /run
-  none                              5120       0      5120   0% /run/lock
-  none                            508808       8    508800   1% /run/shm
-  none                            102400       0    102400   0% /run/user
-  /dev/vda1                       240972   38062    190469  17% /boot
-  /dev/vdb                      10190136   23028   9626436   1% /osd/osd1
-  /dev/vdc                      10190136   23028   9626436   1% /osd/osd2
+     Filesystem                   1K-blocks    Used Available Use% Mounted on
+     /dev/mapper/cephadm--vg-root   8907816 1481224   6951048  18% /
+     none                                 4       0         4   0% /sys/fs/cgroup
+     udev                            497644       4    497640   1% /dev
+     tmpfs                           101764     416    101348   1% /run
+     none                              5120       0      5120   0% /run/lock
+     none                            508808       8    508800   1% /run/shm
+     none                            102400       0    102400   0% /run/user
+     /dev/vda1                       240972   38062    190469  17% /boot
+     /dev/vdb                      10190136   23028   9626436   1% /osd/osd1
+     /dev/vdc                      10190136   23028   9626436   1% /osd/osd2
 
-2 fses /osd/osd1 and /osd/osd2 have been created on top of disk.
+2 fses /osd/osd1 and /osd/osd2 have been created on top of disk /dev/vdb and /dev/vdc
 
 We will add the osds to the cluster.
-Back to cephadm enter :
-ceph-deploy osd prepare cephosd3:/osd/osd1
-ceph-deploy osd activate cephosd3:/osd/osd1
-ceph-deploy osd prepare cephosd3:/osd/osd2
-ceph-deploy osd activate cephosd3:/osd/osd2
+
+Return to cephadm and enter :
+
+`ceph-deploy osd prepare cephosd3:/osd/osd1`
+
+`ceph-deploy osd activate cephosd3:/osd/osd1`
+
+`ceph-deploy osd prepare cephosd3:/osd/osd2`
+
+`ceph-deploy osd activate cephosd3:/osd/osd2`
 
 Check cluster status :
 
-ceph@cephadm:~/ceph-cluster$ ceph -s
-    cluster 1517094d-138f-4b3b-bcd8-cbc2f88607ac
+`ceph@cephadm:~/ceph-cluster$ ceph -s`
+
+     cluster 1517094d-138f-4b3b-bcd8-cbc2f88607ac
      health HEALTH_WARN
             clock skew detected on mon.cephosd3
      monmap e3: 3 mons at {cephosd1=192.168.122.20:6789/0,cephosd2=192.168.122.21:6789/0,cephosd3=192.168.122.22:6789/0}
@@ -130,7 +136,12 @@ ceph@cephadm:~/ceph-cluster$ ceph -s
             30873 MB used, 25666 MB / 59707 MB avail
                  136 active+clean
 
-We have 6 osds now. You can notice that the available space is now 60GB
+We have 6 osds now. You can notice that the available space is now 60GB.
+
+### Update placement group numbers.
+
+Placement group number is set to 8 by default.
+link : http://ceph.com/docs/master/rados/operations/placement-groups
 
 Update pg_num and pgp_num (increase placement groups) To elaborate.....
 for i in $(ceph osd lspools | sed 's/,/ /g' | sed 's/[0-9]//g'); do echo $i; ceph osd pool set $i pgp_num 128; ceph osd pool set $i pg_num 128; done
