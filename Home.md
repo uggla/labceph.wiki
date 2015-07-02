@@ -91,6 +91,7 @@ However replication is set to 2. that's the reason why 20GB are already in use.
      osdmap e36: 4 osds: 4 up, 4 in
 
 `ceph@cephadm:~$ ceph osd dump`
+
      epoch 113
      fsid 47ef71a5-f910-42be-8f6a-f977e085a53c
      created 2015-07-02 17:10:32.667425
