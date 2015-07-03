@@ -153,7 +153,7 @@ To ensure redundancy, we are installing a monitor per osd servers (for the lab, 
 
 We have now a odd number of monitors so our cluster is now fully redundant.
 
-Note : Here we are using ceph-deploy to add monitors. Ceph-deploy is a script that wrap ceph  "low level" commands. So this is possible to add a monitor manually and to have more control on the process by using the manual method.
+Note : Here we are using ceph-deploy to add monitors. Ceph-deploy is a script that wraps ceph  "low level" commands. So this is possible to add a monitor manually and to have more control on the process by using the manual method.
 
 ### Modifying the CRUSH map
 
