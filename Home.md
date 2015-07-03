@@ -549,7 +549,7 @@ Note that you can create several images if you wish to.
 
 We have now a block device file that can be used like any other ones.
 
-* Prepare the kitchen...
+* Prepare the meal...
 
 `root@cephclient:/etc/ceph# fdisk /dev/rbd0 `
 
@@ -643,7 +643,7 @@ You can see that ceph is doing thin provisioning, we are presenting a 1GB volume
 
 `radosgw-admin subuser create --uid=johndoe --subuser=johndoe:swift --access=full`
 
-User part is used for the S3 authetication. The subuser part is used for the swift authentication.
+User part is used for the S3 authentication. The subuser part is used for the swift authentication.
 
 This is the way ceph can handle the both "protocols".
 
@@ -675,7 +675,7 @@ This is the way ceph can handle the both "protocols".
 
 Note : replace the key with the one provided to you with the previous commands.
 
-iBased on yesterday python session, you are experts now, so you can troubleshoot pitfalls if needed. ;)
+Based on yesterday python session, you are experts now, so you can troubleshoot pitfalls if needed. ;)
 
 
 * Improve your script based on the following snippet
@@ -757,3 +757,5 @@ But there is a link to a really cool documentation written by Sebastien Han prov
 http://www.sebastien-han.fr/blog/2013/08/16/best-localrc-for-devstack
 
 Feel free also to look at Sebastien's site, you will find good pieces of informations about openstack and ceph.
+
+* You can try to deploy again a devstack with ceph as backend for swift and glance.
