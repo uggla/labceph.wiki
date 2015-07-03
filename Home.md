@@ -549,7 +549,7 @@ Note that you can create several images if you wish to.
 
 We have now a block device file that can be used like any other ones.
 
-* Prepare the kitchen...
+* Prepare the meal...
 
 `root@cephclient:/etc/ceph# fdisk /dev/rbd0 `
 
@@ -595,7 +595,7 @@ We have now a block device file that can be used like any other ones.
      /dev/vda1                     236M   38M  186M  17% /boot
      /dev/rbd0                     969M  1.3M  902M   1% /mydata
 
-Cool isn't it ?
+Good isn't it ?
 
 
 * Thin provisioning !
@@ -645,16 +645,15 @@ You can see that ceph is doing thin provisioning, we are presenting a 1GB volume
 
 User part is used for the S3 authetication. The subuser part is used for the swift authentication.
 
-This is the way ceph can handle the both "protocols".
+This is the way ceph can handle user using the both "protocols".
 
-* Set generate a key for the user
+* Generate a key for the user
 
 `radosgw-admin key create --uid=johndoe --subuser=johndoe:swift --key-type=swift --gen-secret`
 
 * Get swiftclient library on the client using pip in order to have a recent version
 
 `pip install python-swiftclient`
-
 
 * Create a short python script to start a connection and create a container with the following content
 
