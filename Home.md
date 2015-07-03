@@ -521,7 +521,7 @@ We have now a block device file that can be used like any other ones.
 
 * Prepare the meal...
 
-`root@cephclient:/etc/ceph# fdisk /dev/rbd0 `
+`root@cephclient:/etc/ceph# fdisk -l /dev/rbd0 `
 
      .... fdisk stuff .....
 
