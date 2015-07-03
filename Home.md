@@ -8,9 +8,8 @@
 
 ### Show the cluster status
 * Connect to the cephadm admin node (credentials are ceph/ceph):
-* Change directory into ~/ceph-cluster and enter :
 
-`ceph@cephadm:~/ceph-cluster$ ceph -s`
+`ceph@cephadm:~$ ceph -s`
 
      cluster ef6445a1-0c64-4a33-8994-884bb1f9458f
      health HEALTH_OK
@@ -82,7 +81,9 @@ We are going to add them now.
 
 We will add the osds to the cluster.
 
-* Return to cephadm and enter :
+* Return to cephadm change directory into ~/ceph-cluster and enter :
+
+`ceph@cephadm:~$ cd ceph-cluster
 
 `ceph-deploy osd prepare cephosd3:/osd/osd1`
 
