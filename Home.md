@@ -621,9 +621,9 @@ This is the way ceph can handle both "protocols".
 
 `radosgw-admin key create --uid=johndoe --subuser=johndoe:swift --key-type=swift --gen-secret`
 
-* Get swiftclient library on the client using pip in order to have a recent version
+* Get swiftclient library on the client using pip in order to have a recent version (if the tool is not installed the name of the package is python-pip)
 
-`pip install python-swiftclient`
+`sudo pip install python-swiftclient`
 
 
 * Create a short python script to start a connection and create a container with the following content
