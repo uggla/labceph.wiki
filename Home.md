@@ -78,7 +78,7 @@ We are going to add them now.
      /dev/vdb                      10190136   23028   9626436   1% /osd/osd1
      /dev/vdc                      10190136   23028   9626436   1% /osd/osd2
 
-2 x fses **/osd/osd1** and **/osd/osd2** have been created on top of disk **/dev/vdb** and **/dev/vdc**.
+2 Filesystems **/osd/osd1** and **/osd/osd2** have been created on top of disk **/dev/vdb** and **/dev/vdc**.
 
 We will add the osds to the cluster.
 
