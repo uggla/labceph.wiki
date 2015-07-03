@@ -647,6 +647,9 @@ Note : replace the key with the one provided to you with the previous commands.
 
 Based on yesterday python session, you are experts now, so you can troubleshoot pitfalls if needed. ;)
 
+Check your result with:
+
+`rados -p .rgw ls`
 
 * Improve your script based on the following snippet
 
