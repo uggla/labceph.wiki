@@ -128,6 +128,7 @@ You may get errors like:
 
 
 ### Monitor status and add monitors
+To ensure redundancy, we are installing a monitor per osd servers (for the lab, in production it is usually running on dedicated servers)
 
 * Check monitor status
 
