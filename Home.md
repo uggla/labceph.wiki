@@ -641,7 +641,7 @@ This is the way ceph can handle both "protocols".
      )
           
      container_name = 'mycontainer'
-     conn.put_container(mycontainer)
+     conn.put_container(container_name)
 
 Note : replace the key with the one provided to you with the previous commands.
 
