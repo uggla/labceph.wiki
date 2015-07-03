@@ -475,6 +475,10 @@ Here we will use the rados cli to push an object to our pool data.
 
 * You can now play with rados commands and try to do the same on the erasure coded pool.
 
+`rados -p data df`
+
+`ceph df`
+
 ### Using RDB
 
 * Deploy ceph on the client from cephadm.
