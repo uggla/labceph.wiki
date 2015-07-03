@@ -76,7 +76,7 @@ You should have something like the following screenshot :
                   64 active+clean
 
 
-The above command give the health of your cluster and composition.
+The above command gives the health of your cluster and composition.
 
 Currently our Ceph cluster has 1 monitor and 4 OSD on 2 servers (cephosd1 & cephosd2).
 
