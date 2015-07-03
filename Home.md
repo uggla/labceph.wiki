@@ -615,7 +615,7 @@ You can see that ceph is doing thin provisioning, we are presenting a 1GB volume
 
 User part is used for the S3 authentication. The subuser part is used for the swift authentication.
 
-This is the way ceph can handle the both "protocols".
+This is the way ceph can handle both "protocols".
 
 * Set generate a key for the user
 
