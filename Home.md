@@ -1,6 +1,6 @@
 # LAB CEPH
 
-## Lab preparation: (for instructor)
+## Lab preparation (for instructors)
 
 We have created a set of ansible script to automatically setup the environment for the test. Those scripts are stored on github.  Here is the procedure to setup the lab:
 
