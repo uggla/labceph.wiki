@@ -433,9 +433,12 @@ We will set it to osd in order to have 6>5 failure domains which is required to 
 or
 `step chooseleaf firstn 0 type host` to  `step chooseleaf firstn 0 type osd`
 
-* Create an erasure coded pool :
+
+* Create a profile to define the erasure coding model you want to use :
 
 `ceph@cephadm:~/ceph-cluster$ ceph osd erasure-code-profile set myprofile k=3 m=2`
+
+* Create an erasure coded pool using that profile :
 
 `ceph@cephadm:~/ceph-cluster$ ceph osd pool create test-erasure-3-2 128 128 erasure myprofile`
 
