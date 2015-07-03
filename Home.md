@@ -151,7 +151,7 @@ To ensure redundancy, we are installing a monitor per osd servers (for the lab, 
 
       e3: 3 mons at {cephosd1=192.168.122.20:6789/0,cephosd2=192.168.122.21:6789/0,cephosd3=192.168.122.22:6789/0}, election epoch 8, quorum 0,1,2 cephosd1,cephosd2,cephosd3
 
-We have now a odd number of monitors so our cluster is now now fully redundant.
+We have now a odd number of monitors so our cluster is now fully redundant.
 
 Note : Here we are using ceph-deploy to add monitors. Ceph-deploy is a script that wrap ceph  "low level" commands. So this is possible to add a monitor manually and to have more control on the process by using the manual method.
 
