@@ -430,6 +430,8 @@ We will set it to osd in order to have 6>5 failure domains which is required to 
 * Change your crush map and change the following lines :
 
 `step chooseleaf indep 0 type host` to  `step chooseleaf indep 0 type osd`
+or
+`step chooseleaf firstn 0 type host` to  `step chooseleaf firstn 0 type osd`
 
 * Create an erasure coded pool :
 
