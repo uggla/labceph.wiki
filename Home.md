@@ -61,7 +61,7 @@ You should have something like the following screenshot :
 [[ /images/cephlab.png ]]
 
 ### Show the cluster status
-* Connect on cephadm system.
+* Connect to the cephadm admin node (credentials are ceph/ceph):
 * Change directory into ~/ceph-cluster and enter :
 
 `ceph@cephadm:~/ceph-cluster$ ceph -s`
