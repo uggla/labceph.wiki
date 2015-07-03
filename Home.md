@@ -33,7 +33,7 @@ However replication is set to 2. That's the reason why 20GB are already in use.
 
 * List osd status and mapping entering :
 
-`ceph@cephadm:~/ceph-cluster$ ceph osd stat`
+`ceph@cephadm:~$ ceph osd stat`
 
      osdmap e36: 4 osds: 4 up, 4 in
 
