@@ -119,6 +119,9 @@ We need to increase pgp_num parameters and pg_num parameters to 100 (in our case
 
 `for i in $(ceph osd lspools | sed 's/,/ /g' | sed 's/[0-9]//g'); do echo $i; ceph osd pool set $i pgp_num 100; done`
 
+You may get errors like:
+`Error EINVAL: specified pgp_num 100 > pg_num 64`
+
 * Update pg_num :
 
 `for i in $(ceph osd lspools | sed 's/,/ /g' | sed 's/[0-9]//g'); do echo $i; ceph osd pool set $i pg_num 100; done`
