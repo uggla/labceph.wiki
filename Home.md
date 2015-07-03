@@ -177,7 +177,7 @@ We need to increase pgp_num parameters and pg_num parameters to 100 (in our case
 `for i in $(ceph osd lspools | sed 's/,/ /g' | sed 's/[0-9]//g'); do echo $i; ceph osd pool set $i pg_num 100; done`
 
 
-## Monitor status and add monitors
+### Monitor status and add monitors
 
 * Check monitor status
 
@@ -509,7 +509,7 @@ Here we will use the rados cli to push an object to our pool data.
 
 * You can now play with rados commands and try to do the same on the erasure coded pool.
 
-## Using RDB
+### Using RDB
 
 * Deploy ceph on the client from cephadm.
 
@@ -549,7 +549,7 @@ Note that you can create several images if you wish to.
 
 We have now a block device file that can be used like any other ones.
 
-* Prepare the meal...
+* Prepare the kitchen...
 
 `root@cephclient:/etc/ceph# fdisk /dev/rbd0 `
 
@@ -595,7 +595,7 @@ We have now a block device file that can be used like any other ones.
      /dev/vda1                     236M   38M  186M  17% /boot
      /dev/rbd0                     969M  1.3M  902M   1% /mydata
 
-Good isn't it ?
+Cool isn't it ?
 
 
 * Thin provisioning !
@@ -635,7 +635,7 @@ Good isn't it ?
 You can see that ceph is doing thin provisioning, we are presenting a 1GB volume to the client and ceph is using only ~64MB (real data). 
 
 
-## Using Rados gateway with python
+### Using Rados gateway with python
 
 * Connect the cephgw and create a user
 
@@ -645,15 +645,16 @@ You can see that ceph is doing thin provisioning, we are presenting a 1GB volume
 
 User part is used for the S3 authetication. The subuser part is used for the swift authentication.
 
-This is the way ceph can handle user using the both "protocols".
+This is the way ceph can handle the both "protocols".
 
-* Generate a key for the user
+* Set generate a key for the user
 
 `radosgw-admin key create --uid=johndoe --subuser=johndoe:swift --key-type=swift --gen-secret`
 
 * Get swiftclient library on the client using pip in order to have a recent version
 
 `pip install python-swiftclient`
+
 
 * Create a short python script to start a connection and create a container with the following content
 
@@ -725,8 +726,9 @@ iBased on yesterday python session, you are experts now, so you can troubleshoot
      
      conn.delete_container(container_name)
 
+* You can also play with radosgw-admin to do the same things as the script (list bucket, list file etc...)
 
-## Remove an osd
+### Remove an osd
 
 * Remove an osd to shrink ceph or simply because of a failure
 
@@ -741,12 +743,12 @@ iBased on yesterday python session, you are experts now, so you can troubleshoot
 `ceph osd rm 2`
 
 
-## Crash an osd
+### Crash an osd
 
 Do you really want a training to break a server ?
 Just make sure ceph survive the osd failure.
 
-## Devstack and openstack
+### Devstack and openstack
 
 We are lacking time to prepare this part.
 
