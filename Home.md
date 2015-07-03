@@ -552,18 +552,18 @@ We have now a block device file that can be used like any other ones.
 
 `root@cephclient:/etc/ceph# mount /dev/rbd0 /mydata/`
 
-`root@cephclient:/etc/ceph# df -h`
+`root@cephclient:/etc/ceph# df -Th`
 
-     Filesystem                    Size  Used Avail Use% Mounted on
-     /dev/mapper/cephadm--vg-root  8.5G  1.4G  6.8G  17% /
-     none                          4.0K     0  4.0K   0% /sys/fs/cgroup
-     udev                          486M  4.0K  486M   1% /dev
-     tmpfs                         100M  404K   99M   1% /run
-     none                          5.0M     0  5.0M   0% /run/lock
-     none                          497M   12K  497M   1% /run/shm
-     none                          100M     0  100M   0% /run/user
-     /dev/vda1                     236M   38M  186M  17% /boot
-     /dev/rbd0                     969M  1.3M  902M   1% /mydata
+     Filesystem                    Type     Size  Used Avail Use% Mounted on
+     /dev/mapper/cephadm--vg-root  ext4     8.5G  1.4G  6.8G  17% /
+     none                          tmpfs    4.0K     0  4.0K   0% /sys/fs/cgroup
+     udev                          devtmpfs 486M  4.0K  486M   1% /dev
+     tmpfs                         tmpfs    100M  404K   99M   1% /run
+     none                          tmpfs    5.0M     0  5.0M   0% /run/lock
+     none                          tmpfs    497M   12K  497M   1% /run/shm
+     none                          tmpfs    100M     0  100M   0% /run/user
+     /dev/vda1                     ext2     236M   38M  186M  17% /boot
+     /dev/rbd0                     ext4     969M  1.3M  902M   1% /mydata
 
 Cool isn't it ?
 
