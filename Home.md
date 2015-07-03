@@ -57,6 +57,8 @@ However replication is set to 2. That's the reason why 20GB are already in use.
      osd.2 up   in  weight 1 up_from 111 up_thru 111 down_at 109 last_clean_interval [13,108) 192.168.122.21:6800/11626 192.168.122.21:6801/11626 192.168.122.21:6804/11626 192.168.122.21:6805/11626 exists,up 1639a5d5-68be-4ae2-a91e-f1b0f414a6a3
      osd.3 up   in  weight 1 up_from 112 up_thru 112 down_at 109 last_clean_interval [18,108) 192.168.122.21:6808/11708 192.168.122.21:6809/11708 192.168.122.21:6810/11708 192.168.122.21:6811/11708 exists,up 769eb2cf-9c7a-4c22-bbd8-229f8484eac2
 
+notes : the pools might not be all there (pool 6 will be installed later in this lab)
+
 2 x osd from node cephosd3 have not been installed.
 
 We are going to add them now.
