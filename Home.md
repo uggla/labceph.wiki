@@ -111,6 +111,11 @@ We will add the osds to the cluster.
 
 We have 6 osds now. You can notice that the available space is now 60GB.
 
+Get detialed info on your osd:
+
+`ceph osd df`
+
+`ceph osd metatdata 5`
 ### Update placement group numbers.
 
 Placement group number is set to 8 by default. http://ceph.com/docs/master/rados/operations/placement-groups
@@ -444,6 +449,9 @@ or
 
      pool 'test-erasure-3-2' created
 
+* View impact on your ceph cluster:
+
+`ceph osd pool ls detail`
 
 ### Using rados cli
 
