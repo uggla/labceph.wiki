@@ -83,7 +83,7 @@ We will add the osds to the cluster.
 
 * Return to cephadm change directory into ~/ceph-cluster and enter :
 
-`ceph@cephadm:~$ cd ceph-cluster
+`ceph@cephadm:~$ cd ceph-cluster`
 
 `ceph-deploy osd prepare cephosd3:/osd/osd1`
 
