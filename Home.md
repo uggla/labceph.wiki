@@ -617,7 +617,7 @@ User part is used for the S3 authentication. The subuser part is used for the sw
 
 This is the way ceph can handle both "protocols".
 
-* Set generate a key for the user
+* Generate a key for the user
 
 `radosgw-admin key create --uid=johndoe --subuser=johndoe:swift --key-type=swift --gen-secret`
 
