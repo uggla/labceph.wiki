@@ -82,7 +82,7 @@ Currently our Ceph cluster has 1 monitor and 4 OSD on 2 servers (cephosd1 & ceph
 
 Each osd is 10GB. So our storage cluster available space is 40GB.
 
-However replication is set to 2. that's the reason why 20GB are already in use.
+However replication is set to 2. That's the reason why 20GB are already in use.
 
 ### List osd status and mapping then add new osds
 
