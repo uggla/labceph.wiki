@@ -509,7 +509,7 @@ Usually on the client you will install only the client part of ceph (rbd + modul
 
 `root@cephclient:/etc/ceph# rbd create myimage --size 1000`
 
-`root@cephclient:/etc/ceph# rbd ls`
+`root@cephclient:/etc/ceph# rbd ls -l`
 
 Note that you can create several images if you wish to.
 
