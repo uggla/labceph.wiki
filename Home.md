@@ -632,101 +632,114 @@ Cool isn't it ?
          .users.uid       5           0         0        12750M           0 
          data             10          0         0        12750M           0 
 
-You can see that ceph is doing thin provisioning, we are presenting a 1GB volume to the client and ceph is showing only the real data used ~64MB. 
+You can see that ceph is doing thin provisioning, we are presenting a 1GB volume to the client and ceph is using only ~64MB (real data). 
 
 
 ## Using Rados gateway with python
 
-radosgw-admin user create --uid=johndoe --display-name="John Doe" --email=john@example.com
-radosgw-admin subuser create --uid=johndoe --subuser=johndoe:swift --access=full
+* Connect the cephgw and create a user
+
+`radosgw-admin user create --uid=johndoe --display-name="John Doe" --email=john@example.com`
+
+`radosgw-admin subuser create --uid=johndoe --subuser=johndoe:swift --access=full`
+
+User part is used for the S3 authetication. The subuser part is used for the swift authentication.
+
+This is the way ceph can handle the both "protocols".
+
+* Set generate a key for the user
+
+`radosgw-admin key create --uid=johndoe --subuser=johndoe:swift --key-type=swift --gen-secret`
+
+* Get swiftclient library on the client using pip in order to have a recent version
+
+`pip install python-swiftclient`
 
 
-radosgw-admin key create --uid=johndoe --subuser=johndoe:swift --key-type=swift --gen-secret
-Create a Connection
+* Create a short python script to start a connection and create a container with the following content
 
-This creates a connection so that you can interact with the server:
+`ceph@cephclient:~$ cat swift.py`
 
-import swiftclient
-user = 'account_name:username'
-key = 'your_api_key'
+     import swiftclient
+     user = 'johndoe:swift'
+     key = "rVyT98Vsmmnfe1UkXkmEHGO7pBIvrUCPCwufCi1w"
+     
+     conn = swiftclient.Connection(
+             user=user,
+             key=key,
+             authurl='http://cephgw:7480/auth',
+     )
+          
+     container_name = 'mycontainer'
+     conn.put_container(mycontainer)
 
-conn = swiftclient.Connection(
-        user=user,
-        key=key,
-        authurl='https://objects.dreamhost.com/auth',
-)
+Note : replace the key with the one provided to you with the previous commands.
 
-Create a Container
+iBased on yesterday python session, you are experts now, so you can troubleshoot pitfalls if needed. ;)
 
-This creates a new container called my-new-container:
 
-container_name = 'my-new-container'
-conn.put_container(container_name)
+* Improve your script based on the following snippet
 
-Create an Object
+`This creates a file hello.txt from the file named my_hello.txt:`
 
-This creates a file hello.txt from the file named my_hello.txt:
+     with open('hello.txt', 'r') as hello_file:
+             conn.put_object(container_name, 'hello.txt',
+                                             contents= hello_file.read(),
+                                             content_type='text/plain')
 
-with open('hello.txt', 'r') as hello_file:
-        conn.put_object(container_name, 'hello.txt',
-                                        contents= hello_file.read(),
-                                        content_type='text/plain')
-
-List Owned Containers
-
-This gets a list of containers that you own, and prints out the container name:
-
-for container in conn.get_account()[1]:
-        print container['name']
-
-The output will look something like this:
-
-mahbuckat1
-mahbuckat2
-mahbuckat3
-
-List a Container’s Content
-
-This gets a list of objects in the container, and prints out each object’s name, the file size, and last modified date:
-
-for data in conn.get_container(container_name)[1]:
-        print '{0}\t{1}\t{2}'.format(data['name'], data['bytes'], data['last_modified'])
-
-The output will look something like this:
-
-myphoto1.jpg 251262  2011-08-08T21:35:48.000Z
-myphoto2.jpg 262518  2011-08-08T21:38:01.000Z
-
-Retrieve an Object
-
-This downloads the object hello.txt and saves it in ./my_hello.txt:
-
-obj_tuple = conn.get_object(container_name, 'hello.txt')
-with open('my_hello.txt', 'w') as my_hello:
-        my_hello.write(obj_tuple[1])
-
-Delete an Object
-
-This deletes the object goodbye.txt:
-
-conn.delete_object(container_name, 'hello.txt')
-
-Delete a Container
-
-Note
-
-The container must be empty! Otherwise the request won’t work!
-
-conn.delete_container(container_name)
+`List Owned Containers`
+     
+     for container in conn.get_account()[1]:
+             print container['name']
+     
+     The output will look something like this:
+     
+     mahbuckat1
+     mahbuckat2
+     mahbuckat3
+     
+`List a Containers Content`
+     
+     for data in conn.get_container(container_name)[1]:
+             print '{0}\t{1}\t{2}'.format(data['name'], data['bytes'], data['last_modified'])
+     
+     The output will look something like this:
+     
+     myphoto1.jpg 251262  2011-08-08T21:35:48.000Z
+     myphoto2.jpg 262518  2011-08-08T21:38:01.000Z
+     
+`Retrieve an Object`
+     
+     obj_tuple = conn.get_object(container_name, 'hello.txt')
+     with open('my_hello.txt', 'w') as my_hello:
+             my_hello.write(obj_tuple[1])
+     
+`Delete an Object`
+     
+     conn.delete_object(container_name, 'hello.txt')
+     
+`Delete a Container`
+     
+     Note
+     
+     The container must be empty! Otherwise the request won’t work!
+     
+     conn.delete_container(container_name)
 
 
 ## Remove an osd
-ceph osd out 2
-ssh cephosd3 "sudo /etc/init.d/ceph stop osd.2"
 
-ceph osd crush remove osd.2
-ceph auth del osd.2
-ceph osd rm 2
+* Remove an osd to shrink ceph or simply because of a failure
+
+`ceph osd out 2`
+
+`ssh cephosd3 "sudo /etc/init.d/ceph stop osd.2"`
+
+`ceph osd crush remove osd.2`
+
+`ceph auth del osd.2`
+
+`ceph osd rm 2`
 
 
 ## Crash an osd
@@ -743,67 +756,3 @@ But there is a link to a really cool documentation written by Sebastien Han prov
 http://www.sebastien-han.fr/blog/2013/08/16/best-localrc-for-devstack
 
 Feel free also to look at Sebastien's site, you will find good pieces of informations about openstack and ceph.
-
-ceph@cephclient:~$ cat swift.py
-import swiftclient
-user = 'johndoe:swift'
-key = "rVyT98Vsmmnfe1UkXkmEHGO7pBIvrUCPCwufCi1w"
-
-conn = swiftclient.Connection(
-        user=user,
-        key=key,
-        authurl='http://cephgw:7480/auth',
-)
-
-
-
-
-
-
-
- 152  history
-  153  ceph pg map {
-  154  ceph pg map
-  155  ceph pg dump
-  156  ceph pg dump | grep -c active
-  157  ceph pg dump --json
-  158  ceph pg dump -json
-  159  ceph pg dump --format=json
-  160  ceph pg dump --format=json --help
-  161  ceph pg dump --format=json-pretty
-  162  ceph pg dump --format=json-pretty | more
-  163  ceph osd map
-  164  ceph osd map rdb
-  165  ceph osd map rbd
-  166  rados put nene /boot/vmlinuz --pool=data
-  167  cesph lspool
-  168  ceph lspool
-  169  ceph lspools
-  170  ll /boot/vmlinuz-3.16.0-30-generic
-  171  ceph osl lspool
-  172  ceph osd lspool
-  173  ceph osd lspools
-  174  ceph osd pool create
-  175  ceph osd pool create data 128 128 replicated
-  176  rados put nene /boot/vmlinuz-3.16.0-30-generic --pool=data
-  177  sudo rados put nene /boot/vmlinuz-3.16.0-30-generic --pool=data
-  178  rados -p data ls
-  179  ceph osd map data nene
-  180  cat crusmap.nene.decomp
-  181  ceph osd map data nene
-  182  ceph osd getcrushmap -o crusmap.nene
-  183  crushtool -d crusmap.nene -o crusmap.nene.decomp
-  184  cat crusmap.nene.decomp
-  185  vi crusmap.nene.decomp
-  186  crushtool -c crusmap.nene.decomp -o crusmap.nene
-  187  ceph osd setcrushmap -i crusmap.nene
-  188  ceph -s
-  189  ceph osd map data nene
-  190  vi crusmap.nene.decomp
-  191  ceph -s
-  192  ceph osd stat
-  193  vi crusmap.nene.decomp
-  194  crushtool -c crusmap.nene.decomp -o crusmap.nene
-  195  ceph osd setcrushmap -i crusmap.nene
-
-
