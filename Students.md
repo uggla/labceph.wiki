@@ -108,7 +108,7 @@ We will add the osds to the cluster.
 
 We have 6 osds now. You can notice that the available space is now 60GB.
 
-Get detialed info on your osd:
+Get detailed info on your osd:
 
 `ceph osd df`
 
@@ -143,7 +143,7 @@ To ensure redundancy, we are installing a monitor per osd servers (for the lab, 
 
 * Add a 2nd monitor :
 
-`ceph-deploy mon add cephosd2`    (this can take quite long).
+`ceph-deploy mon add cephosd2`    (this can take quite a long time).
 
 * Add a 3rd monitor on cephosd3.
 
