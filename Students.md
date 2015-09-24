@@ -157,239 +157,6 @@ We have now a odd number of monitors so our cluster is now fully redundant.
 
 Note : Here we are using ceph-deploy to add monitors. Ceph-deploy is a script that wraps ceph  "low level" commands. So this is possible to add a monitor manually and to have more control on the process by using the manual method.
 
-### Modifying the CRUSH map
-
-* Dump the crush map.
-
-`ceph osd getcrushmap -o crusmap.nene`
-
-The crush map is a binary file, it needs to be decompiled.
-
-* Decompile the crush map
-
-`crushtool -d crusmap.nene -o crusmap.nene.decomp`
-
-* Show the crush map
-
-`ceph@cephadm:~/ceph-cluster$ cat crusmap.nene.decomp`
-
-     # begin crush map
-     tunable choose_local_tries 0
-     tunable choose_local_fallback_tries 0
-     tunable choose_total_tries 50
-     tunable chooseleaf_descend_once 1
-     tunable straw_calc_version 1
-     
-     # devices
-     device 0 osd.0
-     device 1 osd.1
-     device 2 osd.2
-     device 3 osd.3
-     device 4 osd.4
-     device 5 osd.5
-     
-     # types
-     type 0 osd
-     type 1 host
-     type 2 chassis
-     type 3 rack
-     type 4 row
-     type 5 pdu
-     type 6 pod
-     type 7 room
-     type 8 datacenter
-     type 9 region
-     type 10 root
-     
-     # buckets
-     host cephosd1 {
-             id -2           # do not change unnecessarily
-             # weight 0.020
-             alg straw
-             hash 0  # rjenkins1
-             item osd.0 weight 0.010
-             item osd.1 weight 0.010
-     }
-     host cephosd2 {
-             id -3           # do not change unnecessarily
-             # weight 0.020
-             alg straw
-             hash 0  # rjenkins1
-             item osd.2 weight 0.010
-             item osd.3 weight 0.010
-     }
-     host cephosd3 {
-             id -4           # do not change unnecessarily
-             # weight 0.020
-             alg straw
-             hash 0  # rjenkins1
-             item osd.4 weight 0.010
-             item osd.5 weight 0.010
-     }
-     root default {
-             id -1           # do not change unnecessarily
-             # weight 0.060
-             alg straw
-             hash 0  # rjenkins1
-             item cephosd1 weight 0.020
-             item cephosd2 weight 0.020
-             item cephosd3 weight 0.020
-     }
-     
-     # rules
-     rule replicated_ruleset {
-             ruleset 0
-             type replicated
-             min_size 1
-             max_size 10
-             step take default
-             step chooseleaf firstn 0 type host
-             step emit
-     }
-     
-     # end crush map
-
-* Modify the crush map by adding 2 racks.
-    
-`ceph@cephadm:~/ceph-cluster$ ceph osd crush add-bucket myrack rack`
-
-     added bucket myrack type rack to crush map
-
-`ceph@cephadm:~/ceph-cluster$ ceph osd crush add-bucket myotherrack rack`
-
-     added bucket myotherrack type rack to crush map
-
-* Dump the crush map :
-
-`ceph@cephadm:~/ceph-cluster$ ceph osd getcrushmap -o crusmap.nene`
-
-      got crush map from osdmap epoch 46
-
-`ceph@cephadm:~/ceph-cluster$ crushtool -d crusmap.nene -o crusmap.nene.decomp`
-
-`ceph@cephadm:~/ceph-cluster$ cat crusmap.nene.decomp`
-    
-     # begin crush map
-     tunable choose_local_tries 0
-     tunable choose_local_fallback_tries 0
-     tunable choose_total_tries 50
-     tunable chooseleaf_descend_once 1
-     tunable straw_calc_version 1
-     
-     # devices
-     device 0 osd.0
-     device 1 osd.1
-     device 2 osd.2
-     device 3 osd.3
-     device 4 osd.4
-     device 5 osd.5
-     
-     # types
-     type 0 osd
-     type 1 host
-     type 2 chassis
-     type 3 rack
-     type 4 row
-     type 5 pdu
-     type 6 pod
-     type 7 room
-     type 8 datacenter
-     type 9 region
-     type 10 root
-     
-     # buckets
-     host cephosd1 {
-             id -2           # do not change unnecessarily
-             # weight 0.020
-             alg straw
-             hash 0  # rjenkins1
-             item osd.0 weight 0.010
-             item osd.1 weight 0.010
-     }
-     host cephosd2 {
-             id -3           # do not change unnecessarily
-             # weight 0.020
-             alg straw
-             hash 0  # rjenkins1
-             item osd.2 weight 0.010
-             item osd.3 weight 0.010
-     }
-     host cephosd3 {
-             id -4           # do not change unnecessarily
-             # weight 0.020
-             alg straw
-             hash 0  # rjenkins1
-             item osd.4 weight 0.010
-             item osd.5 weight 0.010
-     }
-     root default {
-             id -1           # do not change unnecessarily
-             # weight 0.060
-             alg straw
-             hash 0  # rjenkins1
-             item cephosd1 weight 0.020
-             item cephosd2 weight 0.020
-             item cephosd3 weight 0.020
-     }
-     rack myrack {
-             id -5           # do not change unnecessarily
-             # weight 0.000
-             alg straw
-             hash 0  # rjenkins1
-     }
-     rack myotherrack {
-             id -6           # do not change unnecessarily
-             # weight 0.000
-             alg straw
-             hash 0  # rjenkins1
-     }
-     
-     # rules
-     rule replicated_ruleset {
-             ruleset 0
-             type replicated
-             min_size 1
-             max_size 10
-             step take default
-             step chooseleaf firstn 0 type host
-             step emit
-     }
-     
-     # end crush map
-
-* Move rack under root :
-
-`ceph osd crush move myrack root=default`
-
-`ceph osd crush move myotherrack root=default`
-
-* Move host under rack  :
- 
-`ceph osd crush move cephosd1 rack=myrack`
-
-`ceph osd crush move cephosd2 rack=myrack`
-
-`ceph osd crush move cephosd3 rack=myotherrack`
-
-* Dump your crush map againg and look at the results.
-
-* Another way to edit the crush map.
-
-`crushtool -d crusmap.nene -o crusmap.nene.decomp`
-
-`cat crusmap.nene.decomp`
-
-`vi crusmap.nene.decomp`
-
-* Change the name of your rack as an example.
-
-* Compile the crush map and set it :
-
-`crushtool -c crusmap.nene.decomp -o crusmap.nene`
-
-
-`ceph osd setcrushmap -i crusmap.nene`
-
 
 ### Create pools
 
@@ -717,6 +484,239 @@ Check your result with:
 
 Do you really want a training to break a server ?
 Just make sure ceph survive the osd failure.
+
+### Modifying the CRUSH map
+
+* Dump the crush map.
+
+`ceph osd getcrushmap -o crusmap.nene`
+
+The crush map is a binary file, it needs to be decompiled.
+
+* Decompile the crush map
+
+`crushtool -d crusmap.nene -o crusmap.nene.decomp`
+
+* Show the crush map
+
+`ceph@cephadm:~/ceph-cluster$ cat crusmap.nene.decomp`
+
+     # begin crush map
+     tunable choose_local_tries 0
+     tunable choose_local_fallback_tries 0
+     tunable choose_total_tries 50
+     tunable chooseleaf_descend_once 1
+     tunable straw_calc_version 1
+     
+     # devices
+     device 0 osd.0
+     device 1 osd.1
+     device 2 osd.2
+     device 3 osd.3
+     device 4 osd.4
+     device 5 osd.5
+     
+     # types
+     type 0 osd
+     type 1 host
+     type 2 chassis
+     type 3 rack
+     type 4 row
+     type 5 pdu
+     type 6 pod
+     type 7 room
+     type 8 datacenter
+     type 9 region
+     type 10 root
+     
+     # buckets
+     host cephosd1 {
+             id -2           # do not change unnecessarily
+             # weight 0.020
+             alg straw
+             hash 0  # rjenkins1
+             item osd.0 weight 0.010
+             item osd.1 weight 0.010
+     }
+     host cephosd2 {
+             id -3           # do not change unnecessarily
+             # weight 0.020
+             alg straw
+             hash 0  # rjenkins1
+             item osd.2 weight 0.010
+             item osd.3 weight 0.010
+     }
+     host cephosd3 {
+             id -4           # do not change unnecessarily
+             # weight 0.020
+             alg straw
+             hash 0  # rjenkins1
+             item osd.4 weight 0.010
+             item osd.5 weight 0.010
+     }
+     root default {
+             id -1           # do not change unnecessarily
+             # weight 0.060
+             alg straw
+             hash 0  # rjenkins1
+             item cephosd1 weight 0.020
+             item cephosd2 weight 0.020
+             item cephosd3 weight 0.020
+     }
+     
+     # rules
+     rule replicated_ruleset {
+             ruleset 0
+             type replicated
+             min_size 1
+             max_size 10
+             step take default
+             step chooseleaf firstn 0 type host
+             step emit
+     }
+     
+     # end crush map
+
+* Modify the crush map by adding 2 racks.
+    
+`ceph@cephadm:~/ceph-cluster$ ceph osd crush add-bucket myrack rack`
+
+     added bucket myrack type rack to crush map
+
+`ceph@cephadm:~/ceph-cluster$ ceph osd crush add-bucket myotherrack rack`
+
+     added bucket myotherrack type rack to crush map
+
+* Dump the crush map :
+
+`ceph@cephadm:~/ceph-cluster$ ceph osd getcrushmap -o crusmap.nene`
+
+      got crush map from osdmap epoch 46
+
+`ceph@cephadm:~/ceph-cluster$ crushtool -d crusmap.nene -o crusmap.nene.decomp`
+
+`ceph@cephadm:~/ceph-cluster$ cat crusmap.nene.decomp`
+    
+     # begin crush map
+     tunable choose_local_tries 0
+     tunable choose_local_fallback_tries 0
+     tunable choose_total_tries 50
+     tunable chooseleaf_descend_once 1
+     tunable straw_calc_version 1
+     
+     # devices
+     device 0 osd.0
+     device 1 osd.1
+     device 2 osd.2
+     device 3 osd.3
+     device 4 osd.4
+     device 5 osd.5
+     
+     # types
+     type 0 osd
+     type 1 host
+     type 2 chassis
+     type 3 rack
+     type 4 row
+     type 5 pdu
+     type 6 pod
+     type 7 room
+     type 8 datacenter
+     type 9 region
+     type 10 root
+     
+     # buckets
+     host cephosd1 {
+             id -2           # do not change unnecessarily
+             # weight 0.020
+             alg straw
+             hash 0  # rjenkins1
+             item osd.0 weight 0.010
+             item osd.1 weight 0.010
+     }
+     host cephosd2 {
+             id -3           # do not change unnecessarily
+             # weight 0.020
+             alg straw
+             hash 0  # rjenkins1
+             item osd.2 weight 0.010
+             item osd.3 weight 0.010
+     }
+     host cephosd3 {
+             id -4           # do not change unnecessarily
+             # weight 0.020
+             alg straw
+             hash 0  # rjenkins1
+             item osd.4 weight 0.010
+             item osd.5 weight 0.010
+     }
+     root default {
+             id -1           # do not change unnecessarily
+             # weight 0.060
+             alg straw
+             hash 0  # rjenkins1
+             item cephosd1 weight 0.020
+             item cephosd2 weight 0.020
+             item cephosd3 weight 0.020
+     }
+     rack myrack {
+             id -5           # do not change unnecessarily
+             # weight 0.000
+             alg straw
+             hash 0  # rjenkins1
+     }
+     rack myotherrack {
+             id -6           # do not change unnecessarily
+             # weight 0.000
+             alg straw
+             hash 0  # rjenkins1
+     }
+     
+     # rules
+     rule replicated_ruleset {
+             ruleset 0
+             type replicated
+             min_size 1
+             max_size 10
+             step take default
+             step chooseleaf firstn 0 type host
+             step emit
+     }
+     
+     # end crush map
+
+* Move rack under root :
+
+`ceph osd crush move myrack root=default`
+
+`ceph osd crush move myotherrack root=default`
+
+* Move host under rack  :
+ 
+`ceph osd crush move cephosd1 rack=myrack`
+
+`ceph osd crush move cephosd2 rack=myrack`
+
+`ceph osd crush move cephosd3 rack=myotherrack`
+
+* Dump your crush map againg and look at the results.
+
+* Another way to edit the crush map.
+
+`crushtool -d crusmap.nene -o crusmap.nene.decomp`
+
+`cat crusmap.nene.decomp`
+
+`vi crusmap.nene.decomp`
+
+* Change the name of your rack as an example.
+
+* Compile the crush map and set it :
+
+`crushtool -c crusmap.nene.decomp -o crusmap.nene`
+
+
+`ceph osd setcrushmap -i crusmap.nene`
 
 ### Devstack and openstack
 
