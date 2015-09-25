@@ -131,32 +131,16 @@ You may get errors like:
 `for i in $(ceph osd pool ls); do echo $i; ceph osd pool set $i pg_num 100; done`
 
 
-### Monitor status and add monitors
-To ensure redundancy, we are installing a monitor per osd servers (for the lab, in production it is usually running on dedicated servers)
+### Monitor status 
 
 * Check monitor status
+
 
 `ceph@cephadm:~/ceph-cluster$ ceph mon stat`
 
      e1: 1 mons at {cephosd1=192.168.122.20:6789/0}, election epoch 2, quorum 0 cephosd1
 
-
-* Add a 2nd monitor :
-
-`ceph-deploy mon add cephosd2`    (this can take quite a long time).
-
-* Add a 3rd monitor on cephosd3.
-
-* Check monitor status.
-
-`ceph@cephadm:~/ceph-cluster$ ceph mon stat`
-
-      e3: 3 mons at {cephosd1=192.168.122.20:6789/0,cephosd2=192.168.122.21:6789/0,cephosd3=192.168.122.22:6789/0}, election epoch 8, quorum 0,1,2 cephosd1,cephosd2,cephosd3
-
-We have now a odd number of monitors so our cluster is now fully redundant.
-
-Note : Here we are using ceph-deploy to add monitors. Ceph-deploy is a script that wraps ceph  "low level" commands. So this is possible to add a monitor manually and to have more control on the process by using the manual method.
-
+As you can see there is only one monitor in the ceph cluster. In order to be highly available we will need to have at least three monitors. We will add the monitor later on in the lab.
 
 ### Create pools
 
@@ -478,6 +462,35 @@ Check your result with:
 `ceph auth del osd.2`
 
 `ceph osd rm 2`
+
+
+### Adding monitors
+To ensure redundancy, we are installing a monitor per osd servers (for the lab, in production it is usually running on dedicated servers)
+
+* Check monitor status
+
+`ceph@cephadm:~/ceph-cluster$ ceph mon stat`
+
+     e1: 1 mons at {cephosd1=192.168.122.20:6789/0}, election epoch 2, quorum 0 cephosd1
+
+
+* Add a 2nd monitor :
+
+`ceph-deploy mon add cephosd2`    (this can take quite a long time).
+
+* Add a 3rd monitor on cephosd3.
+
+* Check monitor status.
+
+`ceph@cephadm:~/ceph-cluster$ ceph mon stat`
+
+      e3: 3 mons at {cephosd1=192.168.122.20:6789/0,cephosd2=192.168.122.21:6789/0,cephosd3=192.168.122.22:6789/0}, election epoch 8, quorum 0,1,2 cephosd1,cephosd2,cephosd3
+
+We have now a odd number of monitors so our cluster is now fully redundant.
+
+Note : Here we are using ceph-deploy to add monitors. Ceph-deploy is a script that wraps ceph  "low level" commands. So this is possible to add a monitor manually and to have more control on the process by using the manual method.
+
+
 
 
 ### Crash an osd
