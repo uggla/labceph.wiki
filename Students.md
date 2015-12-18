@@ -171,35 +171,20 @@ As you can see there is only one monitor in the ceph cluster. In order to be hig
          .users.uid       5         0         0         8556M           0 
          data             6      6196k      0.01         8526M           1
 
-    
-* Change the failure domain :
-
-We need to change the failure domain to create a 3+2 erasure coded pool.
-
-Currently our failure domain is set to host, it means we have 3 failure domains because we have 3 hosts.
-
-We will set it to osd in order to have 6>5 failure domains which is required to create a 3+2 erasure coded pool.
-
-* Change your crush map and change the following lines :
-
-`step chooseleaf indep 0 type host` to  `step chooseleaf indep 0 type osd`
-or
-`step chooseleaf firstn 0 type host` to  `step chooseleaf firstn 0 type osd`
-
-
 * Create a profile to define the erasure coding model you want to use :
 
-`ceph@cephadm:~/ceph-cluster$ ceph osd erasure-code-profile set myprofile k=3 m=2`
+`ceph@cephadm:~/ceph-cluster$ ceph osd erasure-code-profile set myprofile k=2 m=1`
 
 * Create an erasure coded pool using that profile :
 
-`ceph@cephadm:~/ceph-cluster$ ceph osd pool create test-erasure-3-2 128 128 erasure myprofile`
+`ceph@cephadm:~/ceph-cluster$ ceph osd pool create test-erasure-2-1 128 128 erasure myprofile`
 
-     pool 'test-erasure-3-2' created
+     pool 'test-erasure-2-1' created
 
 * View impact on your ceph cluster:
 
 `ceph osd pool ls detail`
+ 
 
 ### Using rados cli
 
@@ -730,6 +715,37 @@ The crush map is a binary file, it needs to be decompiled.
 
 
 `ceph osd setcrushmap -i crusmap.nene`
+
+   
+* Change the failure domain :
+
+Now we want to create another erasure coded pool with a 3+2 scheme. We need to change the failure domain structure for that.
+
+Currently our failure domain is set to host, it means we have 3 failure domains because we have 3 hosts.
+
+We will set it to osd in order to have 6>5 failure domains which is required to create a 3+2 erasure coded pool.
+
+* Change your crush map and change the following lines :
+
+`step chooseleaf indep 0 type host` to  `step chooseleaf indep 0 type osd`
+or
+`step chooseleaf firstn 0 type host` to  `step chooseleaf firstn 0 type osd`
+
+
+* Create a profile to define the erasure coding model you want to use :
+
+`ceph@cephadm:~/ceph-cluster$ ceph osd erasure-code-profile set my2ndprofile k=3 m=2`
+
+* Create an erasure coded pool using that profile :
+
+`ceph@cephadm:~/ceph-cluster$ ceph osd pool create test-erasure-3-2 128 128 erasure my2ndprofile`
+
+     pool 'test-erasure-3-2' created
+
+* View impact on your ceph cluster:
+
+`ceph osd pool ls detail`
+
 
 ### Devstack and openstack
 
