@@ -386,7 +386,7 @@ Check your result with:
 
 * Improve your script based on the following snippet
 
-`This creates a file hello.txt from the file named my_hello.txt:`
+`This creates an object hello.txt from the file named hello.txt that should be created beforehand:`
 
      with open('hello.txt', 'r') as hello_file:
              conn.put_object(container_name, 'hello.txt',
