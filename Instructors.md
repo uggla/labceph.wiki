@@ -45,7 +45,8 @@ This should install the virtual machines required to run the ceph cluster.
 
 
 Start firefox (need a local X server) and connect to the gateway:
-firefox http://cephgw:7480
+
+`firefox http://cephgw:7480`
 
 You should have something like the following screenshot :
 
