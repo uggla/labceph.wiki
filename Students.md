@@ -457,7 +457,7 @@ Check your result with:
 
 `ssh cephosd3 "sudo stop ceph-osd id=[..]"`
 
-(Check /var/lib/ceph/osd for the correct id)
+(Check /var/lib/ceph/osd for the correct id — it is the number after "ceph-")
 
 `ceph osd crush remove osd.2`
 
