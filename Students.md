@@ -363,6 +363,8 @@ This is the way ceph can handle both "protocols".
 
 `radosgw-admin key create --uid=johndoe --subuser=johndoe:swift --key-type=swift --gen-secret`
 
+* Check for the "secret_key" value of the user "johndoe:swift", you will need it later on the cephclient
+
 * Disconnect from cephgw and reconnect to cephclient
 
 * Install Python PIP on the client:
@@ -391,9 +393,7 @@ This is the way ceph can handle both "protocols".
      container_name = 'mycontainer'
      conn.put_container(container_name)
 
-Note : replace the key with the one provided to you with the previous commands.
-
-Based on yesterday python session, you are experts now, so you can troubleshoot pitfalls if needed. ;)
+Note: replace the key with the one that was printed as "secret_key" for user "johndoe:swift" in the output of radosgw-admin key create [...] above.
 
 Check your result with:
 
