@@ -216,7 +216,7 @@ Here we will use the rados cli to push an object to our pool data.
 
 `ceph df`
 
-### Using RDB
+### Using RBD
 
 * Deploy ceph on the client from cephadm.
 
@@ -256,11 +256,13 @@ Note that you can create several images if you wish to.
 
 We have now a block device file that can be used like any other ones.
 
-* Prepare the meal...
+* Check partition on newly created device
 
 `root@cephclient:/etc/ceph# fdisk -l /dev/rbd0 `
 
      .... fdisk stuff .....
+
+* Create a filesystem:
 
 `root@cephclient:/etc/ceph# mkfs.ext4 /dev/rbd0 `
 
@@ -341,12 +343,15 @@ Cool isn't it ?
 
 You can see that ceph is doing thin provisioning, we are presenting a 1GB volume to the client and ceph is using only ~64MB (real data). 
 
+* Disconnect from the client.
 
 ### Using Rados gateway with python
 
-* Connect the cephgw and create a user
+* Connect the cephgw (ceph/ceph) and create a user
 
-`radosgw-admin user create --uid=johndoe --display-name="John Doe" --email=john@example.com`
+`root@cephclient:~# ssh ceph@cephgw`
+
+`ceph@cephgw:~$ radosgw-admin user create --uid=johndoe --display-name="John Doe" --email=john@example.com`
 
 `radosgw-admin subuser create --uid=johndoe --subuser=johndoe:swift --access=full`
 
