@@ -365,6 +365,10 @@ This is the way ceph can handle both "protocols".
 
 * Disconnect from cephgw and reconnect to cephclient
 
+* Install Python PIP on the client:
+
+`ceph@cephclient:~$ sudo apt-get install python-pip`
+
 * Get swiftclient library on the client using pip in order to have a recent version (if the tool is not installed the name of the package is python-pip)
 
 `sudo pip install python-swiftclient`
