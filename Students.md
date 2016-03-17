@@ -112,7 +112,7 @@ Get detailed info on your osd:
 
 `ceph osd df`
 
-`ceph osd metatdata 5`
+`ceph osd metadata 5`
 ### Update placement group numbers.
 
 Placement group number is set to 8 by default. http://ceph.com/docs/master/rados/operations/placement-groups
