@@ -5,7 +5,9 @@
 
 ### Show the cluster status
 * Connect to the cephadm admin node (credentials are ceph/ceph):
+`root@labX:~# ssh ceph@cephadm`
 
+* Check Ceph cluster status:
 `ceph@cephadm:~$ ceph -s`
 
      cluster ef6445a1-0c64-4a33-8994-884bb1f9458f
