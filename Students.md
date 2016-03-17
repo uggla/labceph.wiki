@@ -502,17 +502,17 @@ Just make sure ceph survive the osd failure.
 
 * Dump the crush map.
 
-`ceph osd getcrushmap -o crusmap.nene`
+`ceph osd getcrushmap -o crushmap.dat`
 
 The crush map is a binary file, it needs to be decompiled.
 
 * Decompile the crush map
 
-`crushtool -d crusmap.nene -o crusmap.nene.decomp`
+`crushtool -d crushmap.dat -o crushmap.dat.txt`
 
 * Show the crush map
 
-`ceph@cephadm:~/ceph-cluster$ cat crusmap.nene.decomp`
+`ceph@cephadm:~/ceph-cluster$ cat crushmap.dat.txt`
 
      # begin crush map
      tunable choose_local_tries 0
@@ -602,13 +602,13 @@ The crush map is a binary file, it needs to be decompiled.
 
 * Dump the crush map :
 
-`ceph@cephadm:~/ceph-cluster$ ceph osd getcrushmap -o crusmap.nene`
+`ceph@cephadm:~/ceph-cluster$ ceph osd getcrushmap -o crushmap.dat`
 
       got crush map from osdmap epoch 46
 
-`ceph@cephadm:~/ceph-cluster$ crushtool -d crusmap.nene -o crusmap.nene.decomp`
+`ceph@cephadm:~/ceph-cluster$ crushtool -d crushmap.dat -o crushmap.dat.txt`
 
-`ceph@cephadm:~/ceph-cluster$ cat crusmap.nene.decomp`
+`ceph@cephadm:~/ceph-cluster$ cat crushmap.dat.txt`
     
      # begin crush map
      tunable choose_local_tries 0
@@ -716,20 +716,20 @@ The crush map is a binary file, it needs to be decompiled.
 
 * Another way to edit the crush map.
 
-`crushtool -d crusmap.nene -o crusmap.nene.decomp`
+`crushtool -d crushmap.dat -o crushmap.dat.txt`
 
-`cat crusmap.nene.decomp`
+`cat crushmap.dat.txt`
 
-`vi crusmap.nene.decomp`
+`vi crushmap.dat.txt`
 
 * Change the name of your rack as an example.
 
 * Compile the crush map and set it :
 
-`crushtool -c crusmap.nene.decomp -o crusmap.nene`
+`crushtool -c crushmap.dat.txt -o crushmap.dat`
 
 
-`ceph osd setcrushmap -i crusmap.nene`
+`ceph osd setcrushmap -i crushmap.dat`
 
    
 * Change the failure domain :
