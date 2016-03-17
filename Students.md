@@ -363,6 +363,8 @@ This is the way ceph can handle both "protocols".
 
 `radosgw-admin key create --uid=johndoe --subuser=johndoe:swift --key-type=swift --gen-secret`
 
+* Disconnect from cephgw and reconnect to cephclient
+
 * Get swiftclient library on the client using pip in order to have a recent version (if the tool is not installed the name of the package is python-pip)
 
 `sudo pip install python-swiftclient`
